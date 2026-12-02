@@ -43,7 +43,7 @@ The solution part has this format:
 - **Changed:** what existing thing is altered
 ```
 
-Describe the solution in building blocks of the model: Aggregate, Process, Query, Rule, Value list and the like. Every line under `New` and `Changed` answers the check question "can the model express this?". What the model does not carry is a Jardis gap: it is written as a question or a report (a missing capability is built in the package or generator, or reported as an issue), not as a hand-code item and not as a workaround. Hand code exists only in the places of `generated-code-extend` section 10 and uses Jardis artefacts only.
+Describe the solution in building blocks of the model: Aggregate, Process, Query, Rule, Value list and the like. Every line under `New` and `Changed` answers the check question "can the model express this?". What the model does not carry is first a question about the cut (which building block carries it); if nothing does, it is written as an open point for the human to decide (when working on Jardis itself: a capability built in the package or generator), not as a hand-code item and not as a workaround. Hand code exists only in the places of `generated-code-extend` section 10 (Jardis projects only) and uses Jardis artefacts only.
 
 The decisions part has this format, one block per decision:
 

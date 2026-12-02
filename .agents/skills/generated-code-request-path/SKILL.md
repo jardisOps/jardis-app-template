@@ -1,6 +1,6 @@
 ---
 name: generated-code-request-path
-description: "Before writing a process node body, Closure or Domain Service, or modelling a node: the fixed path of a request through generated code (request, DTO, handler, execution, return), what each station already guarantees, the reliance list, the order of means."
+description: "Before writing a process node body, event-handler body, Closure or Domain Service, or modelling a node: the fixed path of a request through generated code (request, DTO, handler, execution, return), what each station already guarantees, the reliance list, the order of means."
 zone: post-active
 persona: C
 profile: jardis
@@ -31,12 +31,12 @@ Fact line: requires Jardis Builder ≥ 0.3.0.
 
 Each line is a thing you never do in a body, because a station does it. Every generated stub with a hand body names this section in its header (`Before writing this body: dev-skill generated-code-request-path, section "Reliance list".`); the heading keeps its name.
 
-1. **Rights** — never check a right, role or session; the HTTP outer door does it once; a node never answers 403, and a node rejection status outside 400, 401, 404, 405, 409, 422 is `V-NODE-REJECT-STATUS`.
+1. **Rights** — never check a right, role or session; the HTTP outer door does it once (and, on a protected record, the generated door asks the access level before any node, one question at the owner and a second at the new owner when a dependent record is moved: 404 without sight, 403 `forbidden` when the level is too low, before any node); a node never answers 403, and a node rejection status outside 400, 401, 404, 405, 409, 422 is `V-NODE-REJECT-STATUS`.
 2. **Required / empty / type** — never re-check what the route guard, the process door or the command capsule check; a mandatory field is an input or column declaration, a minimum length is a Rule (422).
 3. **Filter / sort / paginate** — never in a body; a query parameter, `orderBy` or `fields` in the model does it, and every query is a paginated list.
 4. **Shape the answer** — never build an envelope, projection or failure form; the end node's `gives` with `@outcome` is the answer, the packages cut it.
 5. **Transaction** — never open, commit or roll back; the runner owns it and an end status of 400 or above rolls back; a body ends a run with `reject(4xx)` using a declared status.
-6. **Tenant / user** — never read the token or resolve them; the door fills the typed input fields and the query filters on the tenant marker itself; a query parameter on a marker column is `V-TENANT-5`.
+6. **Tenant / user** — never read the token or resolve them; the door fills the typed input fields and the query filters on the tenant marker itself; a query parameter on a marker column is `V-TENANT-5`. With per-record access the groups of the session come from middleware behind `session` (only then), never from the token in hand code.
 7. **Read a foreign BC** (of the own domain) — never directly; `read()` reaches the own BC only (`LogicException` otherwise), a foreign BC is used through its doors at `domain` or wider from a Domain Service.
 8. **Publish events** — never dispatch; the handler collects them and the caller publishes after the commit.
 
@@ -55,7 +55,7 @@ Reach for the means in this order and stop at the first that carries the need:
 Ask both before every node, before saving the process.
 
 1. **Does a station already do it?** If the route guard, the process door, a query or the command capsule covers it, there is no node (compare the reliance list).
-2. **Can the model say it?** If a means higher in the order carries it, use that; if none does, report a missing capability and build no node around the gap outside the hand-code places of the table (`generated-code-extend`, section 10). When you work on Jardis itself, the gap is closed in the package or the generator. Hand code at a place of the table that covers such a gap once is counted by its kind; the same kind a second time is no single case: park the affected place, report the missing capability and keep building everything that does not depend on it.
+2. **Can the model say it?** If a means higher in the order carries it, use that; if none does, extend the model and rebuild; if nothing remains, stop and tell the human what is missing, and build no node around the gap outside the hand-code places of the table (`generated-code-extend`, section 10). When you work on Jardis itself, the gap is additionally closed in the package or the generator.
 
 ## Signs of a superfluous node
 

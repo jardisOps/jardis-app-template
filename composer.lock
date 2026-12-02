@@ -2084,16 +2084,16 @@
     "packages-dev": [
         {
             "name": "jardis/dev-skills",
-            "version": "v1.50.2",
+            "version": "v1.52.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jardisTools/dev-skills.git",
-                "reference": "0b6a80493772a4d217931e8b5b8a08031bb5cf3c"
+                "reference": "3be577b4dbb7c88f54191071446636a03e136b0e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisTools/dev-skills/zipball/0b6a80493772a4d217931e8b5b8a08031bb5cf3c",
-                "reference": "0b6a80493772a4d217931e8b5b8a08031bb5cf3c",
+                "url": "https://api.github.com/repos/jardisTools/dev-skills/zipball/3be577b4dbb7c88f54191071446636a03e136b0e",
+                "reference": "3be577b4dbb7c88f54191071446636a03e136b0e",
                 "shasum": ""
             },
             "require": {
@@ -2150,9 +2150,9 @@
                 "docs": "https://docs.jardis.io/en/skills",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisTools/dev-skills/issues",
-                "source": "https://github.com/jardisTools/dev-skills/tree/v1.50.2"
+                "source": "https://github.com/jardisTools/dev-skills/tree/v1.52.6"
             },
-            "time": "2026-11-16T20:20:42+00:00"
+            "time": "2026-12-02T08:47:32+00:00"
         },
         {
             "name": "myclabs/deep-copy",
