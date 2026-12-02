@@ -26,7 +26,7 @@ The aggregate tree is hermetic and **Platform-free** (no `Platform/` segment in 
 
 1. The version is **injected before the last namespace segment** (the class name), per class:
    `…\Command\Handler\Action\ValidateNewValue` + `v2` → `…\Command\Handler\Action\v2\ValidateNewValue`.
-   The `v2/` subdir is the class's **immediate neighbour** — not a root `v2/` tree. Only a stub class (node, Closure/Rule, Domain Service) has such a variant; a hermetic class has none (`generated-code-extend` §10).
+   The `v2/` subdir is the class's **immediate neighbour** — not a root `v2/` tree. Only a stub class (node, event handler, Closure/Rule, Domain Service) has such a variant; a hermetic class has none (`generated-code-extend` §10).
 2. The version comes from the `$version` argument threaded through the facade method (`string $version = ''`, verified on `{Agg}/{Agg}.php`). Empty version → **no version subdir is tried**; resolution falls straight to the baseline.
 3. With a non-empty version and a `ClassVersionConfig` present, the fallback chain is tried in order (e.g. `v3 → [v3, v2, v1]`); without config only `[$version]`.
 4. First match wins; missing versioned class → falls back to the **baseline** (the generated class itself); missing even that → `InvalidArgumentException`.
@@ -40,7 +40,7 @@ Versioned variant (a versioned build writes a fresh stub frame, you fill its bod
   (file: {BC}/Process/CounterChange/Command/Handler/Action/v2/ValidateNewValue.php)
 ```
 
-There is **no `Platform` segment** and **no dev-baseline-shadow** stage: the baseline *is* the generated class. A per-class `v{N}/` subdir exists only beside a stub class (node, Closure/Rule, Domain Service); the aggregate tree and every other generated class are hermetic and take no variant (`generated-code-extend` §1–§2, §10).
+There is **no `Platform` segment** and **no dev-baseline-shadow** stage: the baseline *is* the generated class. A per-class `v{N}/` subdir exists only beside a stub class (node, event handler, Closure/Rule, Domain Service); the aggregate tree and every other generated class are hermetic and take no variant (`generated-code-extend` §1–§2, §10).
 
 **Two resolution modes:**
 
@@ -63,6 +63,10 @@ Versioned variant skeleton (the `v2/` subdir sits next to the baseline stub; the
 ```php
 declare(strict_types=1);
 namespace MeterDevice\Counter\Process\CounterChange\Command\Handler\Action\v2;
+
+use JardisSupport\Workflow\Data\NodeResult;
+use MeterDevice\Counter\Process\CounterChange\Command\Handler\CounterChangeContext;
+use MeterDevice\MeterDeviceContext;
 
 final class ValidateNewValue extends MeterDeviceContext
 {
@@ -90,7 +94,7 @@ Versions in Jardis are about behaviour, not data shape. Five guiding principles 
 | Change | Path |
 |---|---|
 | New nullable column / new enum member / new optional relation | Extend the schema additively, no version. Goes into base definition; FieldMap learns the new key; rebuild. |
-| New business rule, different calculation, tenant variant, tightened validation | A **Process** (`{BC}/Process/`) for new behaviour, or a **`v{N}` variant** of a stub class (node, Closure/Rule, Domain Service) in the stub's `v{N}/` subdir for a tenant/feature-flag variant, selected via `$version`. Spec stays invariant. |
+| New business rule, different calculation, tenant variant, tightened validation | A **Process** (`{BC}/Process/`) for new behaviour, or a **`v{N}` variant** of a stub class (node, event handler, Closure/Rule, Domain Service) in the stub's `v{N}/` subdir for a tenant/feature-flag variant, selected via `$version`. Spec stays invariant. |
 | Field removed, type flips, semantic of load-bearing field changes | **New aggregate `<Agg>V4`**, its own tree, its own spec. Generator regenerates separately. |
 
 **Service-layer note.** Version-free, entity-agnostic code belongs in a Domain Service (`{BC}/Service/`) — the one location for shared logic (`generated-code-extend` §10), because the aggregate tree is hermetic. This service layer is used by `v1` / `v2` / `v3` AND a later `<Agg>V4`. The consequence of pillar 4 (`foundation-architecture` — Data-Behavior-Separation): logic that need not depend on the entity type should be extracted now as a Domain Service — it survives every data break.
