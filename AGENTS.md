@@ -88,6 +88,15 @@ Outbound HTTP client with a composable middleware pipeline, automatic retry, and
 - **How:** load skill `adapter-http` before touching the API — it carries the usage essentials and pitfalls.
   Full reference: https://docs.jardis.io/en/adapter/http
 
+<!-- source: jardisadapter/messaging -->
+# jardisadapter/messaging
+
+Multi-transport asynchronous messaging with publish/consume support for Redis, Kafka, RabbitMQ, Database, and in-memory.
+
+- **Use when:** you need asynchronous message passing, event streaming, or queue-based communication between bounded contexts
+- **How:** load skill `adapter-messaging` before touching the API — it carries the usage essentials and pitfalls.
+  Full reference: https://docs.jardis.io/en/adapter/messaging
+
 <!-- source: jardiscore/app -->
 # jardiscore/app
 
