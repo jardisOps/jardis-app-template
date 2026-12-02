@@ -5,7 +5,7 @@ zone: crosscut
 persona: C
 profile: core
 prerequisites: []
-next: [foundation-architecture, design-model-capabilities]
+next: [foundation-architecture]
 ---
 
 ## Scope
@@ -37,15 +37,15 @@ Modelling and design decisions are not free: where data lives versus behaviour, 
 - The first idiom that comes to mind is an assumption until it passes that check.
 - A pure data container carries no behaviour or marker interface (data-behavior separation).
 - Prefer composition over inheritance; state dependencies explicitly.
-- When the strict reading produces clearly higher complexity, a conscious, stated compromise is allowed — never a silent one. The compromise never applies to the places and the corridor of hand code (`generated-code-extend` section 10).
+- When the strict reading produces clearly higher complexity, a conscious, stated compromise is allowed — never a silent one. The compromise never applies to the places and the corridor of hand code (`generated-code-extend` section 10, Jardis projects only).
 
 ### 4. Use the platform before you program
 
-In a Jardis project, every model element is checked against the capabilities of the Jardis tools BEFORE any code or closure is planned. A missing capability is reported (app developer) or built in the package or generator (Jardis developer), never bypassed. The order of means is: declarative tool settings (process, query, aggregate with its schema-column settings and value lists, field map, strategic layer), then a closure for a rule across aggregate boundaries, then hand code in the hand-code places (`generated-code-extend` section 10). Programming what a setting already generates is a defect. The required knowledge and the capability table are in `design-model-capabilities` (jardis profile; absent in a core-only installation), read at interview and PRD time.
+In a Jardis project, every model element is checked against the capabilities of the Jardis tools BEFORE any code or closure is planned. The way is model, generate, program, and there is no other: what fits no stub is first added to the model and rebuilt; if nothing carries it, stop and tell the human what is missing and build nothing of your own beside it (Jardis developer: additionally build the capability in the package or generator). If the human explicitly instructs another way, follow it (the responsibility is theirs), after saying once that it departs from the model way and noting the departure in the code or the project (full rule: `generated-code-extend` section 10). The order of means is: declarative tool settings (process, query, aggregate with its schema-column settings and value lists, field map, strategic layer), then a closure for a rule across aggregate boundaries, then hand code in the hand-code places (`generated-code-extend` section 10). Programming what a setting already generates is a defect. The required knowledge and the capability table are in `design-model-capabilities` (jardis profile; absent in a core-only installation), read at interview and PRD time.
 
 ### 5. Reference
 
 - Pillars, hexagonal direction, Closure-Orchestrator: `foundation-architecture`
 - Pattern catalogue: `foundation-patterns`
 - PHP conventions: `foundation-php`
-- Jardis tool capabilities per model element: `design-model-capabilities`
+- Jardis tool capabilities per model element: `design-model-capabilities` (Jardis projects only)

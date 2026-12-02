@@ -495,6 +495,9 @@ make console ARGS='events:consume'   # or once in the foreground
   the handler runs without a session: the domain checks no right there. It needs no
   `SYSTEM_SIGN_IN_SECRET`; the owner membership of the system user per tenant
   applies to `bin/console system` only (see "System run").
+  A record the handler creates at a protected root gets no access entry as long as the
+  handler body passes none (`accessEntries: []`): only roles with full view see it (an owner
+  does, a member without full view gets 404, even if that member's request started the chain).
 - **Stop.** SIGTERM and SIGINT end the loop after the current message; the command
   prints `events: stopped` and exits `0` (so `docker compose stop worker` returns
   without a kill).
