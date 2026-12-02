@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c854eb200ea9f03809cd063e35b807b9",
+    "content-hash": "73bae3e8ae55661cb2918b0a13e1fbe7",
     "packages": [
         {
             "name": "jardisadapter/dbconnection",
@@ -205,24 +205,95 @@
             "time": "2026-11-13T16:22:58+00:00"
         },
         {
-            "name": "jardiscore/app",
-            "version": "v3.7.0",
+            "name": "jardisadapter/messaging",
+            "version": "v1.2.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/jardisCore/app.git",
-                "reference": "91d06bf9b16c4c5c4d382373cc112bdbbbf0b243"
+                "url": "https://github.com/jardisAdapter/messaging.git",
+                "reference": "23244ae4f09a4ba7e7dbc0f548f78f2586b3cc8c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisCore/app/zipball/91d06bf9b16c4c5c4d382373cc112bdbbbf0b243",
-                "reference": "91d06bf9b16c4c5c4d382373cc112bdbbbf0b243",
+                "url": "https://api.github.com/repos/jardisAdapter/messaging/zipball/23244ae4f09a4ba7e7dbc0f548f78f2586b3cc8c",
+                "reference": "23244ae4f09a4ba7e7dbc0f548f78f2586b3cc8c",
+                "shasum": ""
+            },
+            "require": {
+                "ext-pcntl": "*",
+                "ext-pdo": "*",
+                "jardissupport/contracts": "^1.0 || ^2.0",
+                "php": ">=8.2"
+            },
+            "require-dev": {
+                "ext-amqp": "*",
+                "ext-rdkafka": "*",
+                "ext-redis": "*",
+                "phpstan/phpstan": "2.1.56",
+                "phpunit/phpunit": "10.5.63",
+                "squizlabs/php_codesniffer": "3.13.6"
+            },
+            "suggest": {
+                "ext-amqp": "Required for RabbitMQ transport",
+                "ext-rdkafka": "Required for Apache Kafka transport",
+                "ext-redis": "Required for Redis Streams/Pub-Sub transport"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "JardisAdapter\\Messaging\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jardis Development",
+                    "email": "jardisDev@headgent.com"
+                }
+            ],
+            "description": "Multi-transport messaging for Redis, Kafka, RabbitMQ, and Database with automatic serialization and consumer groups; a building block of the open-source foundation that Jardis-generated DDD code runs on",
+            "homepage": "https://jardis.io",
+            "keywords": [
+                "Headgent",
+                "domain-driven-design",
+                "hexagonal-architecture",
+                "jardis",
+                "kafka",
+                "message-queue",
+                "messaging",
+                "php",
+                "rabbitmq",
+                "redis"
+            ],
+            "support": {
+                "docs": "https://docs.jardis.io/en/adapter/messaging",
+                "email": "jardisDev@headgent.com",
+                "issues": "https://github.com/jardisAdapter/messaging/issues",
+                "source": "https://github.com/jardisAdapter/messaging/tree/v1.2.0"
+            },
+            "time": "2026-12-02T06:37:40+00:00"
+        },
+        {
+            "name": "jardiscore/app",
+            "version": "v3.8.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/jardisCore/app.git",
+                "reference": "79e238580bfbefdbe88bfe4a8e46cea6f11724bf"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/jardisCore/app/zipball/79e238580bfbefdbe88bfe4a8e46cea6f11724bf",
+                "reference": "79e238580bfbefdbe88bfe4a8e46cea6f11724bf",
                 "shasum": ""
             },
             "require": {
                 "jardiscore/kernel": "^2.0",
-                "jardissupport/contracts": "^2.22",
+                "jardissupport/contracts": "^2.23",
                 "jardissupport/factory": "^1.0",
-                "jardissupport/response": "^3.0 || ^4.0",
+                "jardissupport/response": "^4.6",
                 "nikic/fast-route": "^1.3",
                 "nyholm/psr7": "^1.8",
                 "nyholm/psr7-server": "^1.1",
@@ -277,9 +348,9 @@
                 "docs": "https://docs.jardis.io/en/core/app",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisCore/app/issues",
-                "source": "https://github.com/jardisCore/app/tree/v3.7.0"
+                "source": "https://github.com/jardisCore/app/tree/v3.8.0"
             },
-            "time": "2026-11-24T16:30:01+00:00"
+            "time": "2026-12-02T05:56:14+00:00"
         },
         {
             "name": "jardiscore/kernel",
@@ -584,16 +655,16 @@
         },
         {
             "name": "jardissupport/contracts",
-            "version": "v2.22.0",
+            "version": "v2.23.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jardisSupport/contracts.git",
-                "reference": "3c145d5cef8e159894a46483c37f7d2f284dda42"
+                "reference": "8275773adec075504dec3350872857d33079d7c9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisSupport/contracts/zipball/3c145d5cef8e159894a46483c37f7d2f284dda42",
-                "reference": "3c145d5cef8e159894a46483c37f7d2f284dda42",
+                "url": "https://api.github.com/repos/jardisSupport/contracts/zipball/8275773adec075504dec3350872857d33079d7c9",
+                "reference": "8275773adec075504dec3350872857d33079d7c9",
                 "shasum": ""
             },
             "require": {
@@ -648,9 +719,9 @@
                 "docs": "https://docs.jardis.io/en/support/contracts",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisSupport/contracts/issues",
-                "source": "https://github.com/jardisSupport/contracts/tree/v2.22.0"
+                "source": "https://github.com/jardisSupport/contracts/tree/v2.23.1"
             },
-            "time": "2026-11-18T13:54:15+00:00"
+            "time": "2026-12-02T05:58:32+00:00"
         },
         {
             "name": "jardissupport/data",
@@ -976,20 +1047,20 @@
         },
         {
             "name": "jardissupport/response",
-            "version": "v4.5.0",
+            "version": "v4.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jardisSupport/response.git",
-                "reference": "88f8160435becf16e8f59ccf6ed6f9c1e5b0985e"
+                "reference": "7f1b36439941191df5fda28966bcef7847132d92"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisSupport/response/zipball/88f8160435becf16e8f59ccf6ed6f9c1e5b0985e",
-                "reference": "88f8160435becf16e8f59ccf6ed6f9c1e5b0985e",
+                "url": "https://api.github.com/repos/jardisSupport/response/zipball/7f1b36439941191df5fda28966bcef7847132d92",
+                "reference": "7f1b36439941191df5fda28966bcef7847132d92",
                 "shasum": ""
             },
             "require": {
-                "jardissupport/contracts": "^2.16",
+                "jardissupport/contracts": "^2.23",
                 "php": ">=8.3",
                 "psr/clock": "^1.0",
                 "psr/log": "^3.0"
@@ -1034,9 +1105,9 @@
                 "docs": "https://docs.jardis.io/en/support/response",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisSupport/response/issues",
-                "source": "https://github.com/jardisSupport/response/tree/v4.5.0"
+                "source": "https://github.com/jardisSupport/response/tree/v4.6.0"
             },
-            "time": "2026-11-23T00:00:52+00:00"
+            "time": "2026-12-01T16:29:45+00:00"
         },
         {
             "name": "jardissupport/scheduling",
