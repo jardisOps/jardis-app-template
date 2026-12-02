@@ -62,7 +62,7 @@ COMPOSE_PROFILES=db-mariadb,cache,mail
 | `rabbitmq` | RabbitMQ + management UI | `rabbitmq:5672`, UI on `:15672` |
 | `kafka` | Kafka (single-node KRaft) | `kafka:9092` |
 | `mail` | Mailpit (SMTP catcher) | `mail:1025`, UI on `:8025` |
-| `worker` | supervised `bin/console` | set `WORKER_COMMAND` first |
+| `worker` | supervised `bin/console` | set `WORKER_COMMAND` first (`events:consume`: see "Event worker") |
 
 `make start` picks the profiles up automatically. The application side is
 switched on separately, in the same `.env` — one block per kernel adapter
@@ -114,7 +114,7 @@ driver → exit code 1 with a plain message. Via MCP: `run_make_target
 `bin/console db:import`; the first failing statement stops the import and is
 reported with its file and number.
 
-To import a single file only (e.g. `support/sql/domain_events.sql` below):
+To import a single file only:
 
 ```sh
 make db-import SCHEMA=.jardis/<Domain>/<Subdomain>/<BC>/Schema.mariadb.sql
@@ -161,31 +161,16 @@ exits with code 1 and a `db:reset: …` (or `db:import: …`) message. Underneat
 #### Database queue schema
 
 `MESSAGING_TRANSPORT=database` needs the event tables in place first — the
-kernel wires publisher and consumer, it does not create schema. They go the
-same way:
+kernel wires publisher and consumer, it does not create schema. With
+`jardisadapter/messaging` installed, `make db-import` creates them: the package
+ships `resources/sql/{mysql,pgsql,sqlite}.sql` (tables `domain_events` and
+`domain_event_subscriptions`, same columns and indexes in all three), and
+`db:import` reads the file named after `DB_DRIVER` from `vendor` like the SQL of
+every other Jardis package (see "Schema einspielen"). The template keeps no copy
+of it.
 
-- **MySQL/MariaDB** — `make db-import SCHEMA=support/sql/domain_events.sql`
-  (also ships in `jardisadapter/messaging:src/Schema/domain_events.sql`).
-- **SQLite** — save this DDL as a file in the project and import it the same
-  way:
-  ```sql
-  CREATE TABLE IF NOT EXISTS domain_events (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      topic VARCHAR(255) NOT NULL,
-      payload TEXT NOT NULL,
-      created_at TEXT NOT NULL,
-      processed_at TEXT NULL DEFAULT NULL,
-      attempts INTEGER NOT NULL DEFAULT 0,
-      last_error TEXT NULL DEFAULT NULL
-  )
-  ```
-- **PostgreSQL** — adapt the MySQL schema (`AUTO_INCREMENT` → `SERIAL` /
-  `GENERATED ALWAYS AS IDENTITY`, `DATETIME(6)` → `TIMESTAMP(6)`); no
-  ready-made file ships for it.
-
-The `domain_event_subscriptions` table (fan-out / consumer groups) is only
-needed once you pass a `group` option to `messaging()->consume()` — see
-`support/sql/domain_events.sql` for its shape.
+`domain_event_subscriptions` (fan-out / consumer groups) is only used once you
+pass a `group` option to `messaging()->consume()`; it is created with the rest.
 
 ## Where things live
 
@@ -193,7 +178,7 @@ needed once you pass a `group` option to `messaging()->consume()` — see
 |---|---|
 | `public/index.php` | front controller — hand-written, never generated; owns the HTTP boundary only |
 | `src/App/BuildHttpApp.php` | builds the application once (kernel, versions, middleware, route mount, session revocation) — shared by `public/index.php` and `bin/console system` |
-| `bin/console` | CLI entry point for workers, cron, one-off commands; `system` runs one door call as the system user |
+| `bin/console` | CLI entry point for workers, cron, one-off commands; `system` runs one door call as the system user, `events:consume` is the event worker |
 | `src/` | the Builder's OutputDir. `src/App/bootstrap.php` and one folder per domain |
 | `support/` | build tooling: compose file, Makefile modules, nginx template |
 | `.env.example` | the delivered original — versioned, trivial defaults |
@@ -317,9 +302,10 @@ the index of a newer `acl` by itself (`make db-import` only creates what is
 missing); how to replace the old index is described under "The Table" in the
 README of `jardissupport/acl`.
 
-The other `jardisadapter/*` packages (`cache`, `eventdispatcher`, `logger`,
-`mailer`, `messaging`) are optional and NOT preinstalled, matching "every
-adapter degrades to `null` when unconfigured" above. When a stack selection
+`jardisadapter/messaging` (the queue behind `messaging()`, and the loop of the
+event worker) is preinstalled too. The other `jardisadapter/*` packages (`cache`,
+`eventdispatcher`, `logger`, `mailer`) are optional and NOT preinstalled, matching
+"every adapter degrades to `null` when unconfigured" above. When a stack selection
 needs one, install it in the phpcli container — works even with the stack
 stopped:
 
@@ -465,6 +451,60 @@ body after it. Exit code `0` for a status below 400, `1` for a refused run
 answer carries no `data.access_token`, RFC 6749 section 5.1) or a
 status of 400 and above, `2` for a usage or setup error. The path is the full
 target path; the session is not signed out afterwards, it runs out at its expiry.
+
+## Event worker (domain events → handlers)
+
+A domain that declares a domain event hands the events of a successful door
+answer to the queue (`App\BuildHttpApp` passes the topic to `AppConfig`). The
+worker is the other half: it picks them up and gives each one to the generated
+event router of the domain, which runs the handler of the event name.
+
+```bash
+# .env: WORKER_COMMAND=events:consume and the profile worker in COMPOSE_PROFILES
+make start                           # the supervised `worker` service runs it
+make console ARGS='events:consume'   # or once in the foreground
+```
+
+- **Topic.** There is nothing to configure: the topic is the constant `TOPIC` of
+  the router that `{Domain}::events()` returns (`App\FindEventRouter`, the one place
+  the front door and the worker read it from). A domain without a domain event has
+  no `events()`; a project is one domain, a second router is a startup error.
+- **Per message,** `App\Console\ConsumeEvents` does three things: read the
+  envelope (`ReadDomainEventEnvelope`), call the router, hand the events of the
+  router's answer to the queue under the same topic with the tenant of the
+  envelope (`PublishDomainEvents`) — events chain. Its result is `isSuccess()` of
+  the answer; no mapping, no retry logic and no SQL of its own.
+- **Transport.** Only a transport that can be consumed: `database`, `redis` or
+  `rabbitmq` (`MESSAGING_TRANSPORT`, see `.env.example`). The `database` tables
+  per driver come with `make db-import` (see "Database queue schema").
+- **A failed attempt** is an answer that is not a success (`false`), a message that is
+  not an envelope, or an exception of the handler. What it does depends on the
+  transport (adapter code in `jardisadapter/messaging`):
+
+  | Transport | `false` from the handler | Exception (not an envelope, handler) | Exit |
+  |---|---|---|---|
+  | `database` | counted (`attempts`, `last_error`), the loop goes on with the next event; retried while `attempts` < `MESSAGING_DB_MAX_ATTEMPTS` (default 3), then the row stays (`processed_at` NULL, `last_error` set) and is no longer fetched; no wait between attempts | counted the same way | `0` only after a stop signal |
+  | `rabbitmq` | message is requeued (`nack`) and the loop **ends** at once; the worker prints `events: stopped`, exits `0`, restarts, and gets the same message again — no attempt limit, so a message that always fails keeps the worker restarting | requeued (`nack`), the loop ends with the exception: exit `1` | `0` after a stop signal **or** after a `false` |
+  | `redis` | the loop **ends** at once (`events: stopped`, exit `0`); nothing is acknowledged and the stream position lives in memory only, so the restarted worker reads the stream again **from the start** (no consumer group, the stream is not trimmed) — already processed events run again | the loop ends with the exception: exit `1`, same re-read on restart | `0` after a stop signal **or** after a `false` |
+
+  `rabbitmq` and `redis` have no failure counter and no dead-letter; use `database`
+  when a failing event must not stop the worker.
+- **One instance.** Run exactly one worker: there is no lock between several
+  consumers of the same topic.
+- **No user.** The worker does not sign in. The tenant comes from the envelope, and
+  the handler runs without a session: the domain checks no right there. It needs no
+  `SYSTEM_SIGN_IN_SECRET`; the owner membership of the system user per tenant
+  applies to `bin/console system` only (see "System run").
+- **Stop.** SIGTERM and SIGINT end the loop after the current message; the command
+  prints `events: stopped` and exits `0` (so `docker compose stop worker` returns
+  without a kill).
+- **Exit codes.** `0` after a stop signal (with `rabbitmq` and `redis` also when
+  an event answer is not a success, see "A failed attempt"); `1` when the loop
+  itself fails (e.g. database down, or with `rabbitmq`/`redis` an exception of the
+  handler); `2` for a setup error written to STDERR — no domain event,
+  no `messaging()` (transport not set) or more than one event router. The `worker`
+  service has `restart: unless-stopped`, so with exit `1` or `2` it restarts and
+  fails again until the setup is fixed (`make logs`).
 
 ## Access backfill (records without an access entry)
 

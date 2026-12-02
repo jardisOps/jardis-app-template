@@ -167,6 +167,9 @@ final class BuildHttpApp
             debug: (bool) $kernel->env('app_debug'),
             knownVersions: $knownVersions,
             requireSessionGuard: true, // a non-anonymous route without session middleware fails the start
+            // Topic of the domain events: null without a domain event (nothing is handed over);
+            // the worker (bin/console events:consume) derives it from the same place.
+            domainEventTopic: (new FindEventRouter())($bootstrapped)['topic'] ?? null,
         );
 
         // The start check (AssertSessionGuard) runs in the constructor.
