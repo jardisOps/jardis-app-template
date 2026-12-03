@@ -73,7 +73,8 @@ above. The `messaging` block picks exactly one transport (`kafka`,
 its `redis` transport reuses the `redis` block's connection values (one
 stack, one Redis). `database` is the simplest queue there is: it reuses the
 project's own DB_* connection, no container and no compose profile — see
-"Database queue schema" below.
+"Database queue schema" below. Queue and cache together on PostgreSQL, with no
+Redis: "PostgreSQL without Redis" below.
 
 The classic shortcut still works:
 
@@ -171,6 +172,63 @@ of it.
 
 `domain_event_subscriptions` (fan-out / consumer groups) is only used once you
 pass a `group` option to `messaging()->consume()`; it is created with the rest.
+
+## PostgreSQL without Redis
+
+Queue and cache run on one PostgreSQL, no Redis container. Three steps:
+
+1. Profile: `COMPOSE_PROFILES=db-postgres` (host `db`, port 5432).
+2. `.env`: replace the SQLite pair `DB_DRIVER=sqlite` / `DB_PATH=...` by the
+   commented lines of the `database` block and uncomment the two other
+   switch points. All keys exist in `.env.example`; none is new:
+
+   ```sh
+   DB_DRIVER=pgsql
+   DB_HOST=db
+   DB_PORT=5432
+   CACHE_LAYERS=memory,db        # or apcu,db
+   MESSAGING_TRANSPORT=database
+   ```
+
+3. `make db-import` creates the tables from the package files
+   `vendor/jardisadapter/cache/resources/sql/pgsql.sql` and
+   `vendor/jardisadapter/messaging/resources/sql/pgsql.sql`: `cache`,
+   `domain_events`, `domain_event_subscriptions`. A second run is harmless.
+
+What to know when you run it:
+
+- **PostgreSQL 17 or newer** is the version this template supports for the
+  queue and cache on PostgreSQL (`POSTGRES_VERSION` in `.env.example` is 18).
+- **Waking.** On PostgreSQL the publisher notifies the consumers of the topic
+  (`NOTIFY`) when it stores an event, so a waiting worker starts at once;
+  `MESSAGING_DB_POLLING_INTERVAL_MS` stays the upper bound.
+- **One transaction per event.** The kernel builds the database consumer with
+  `handlerInTransaction: true` (no ENV key): each event runs in one worker
+  transaction, the handler in a savepoint, its writes and the marking of the
+  event commit together. Inside the handler a transaction is therefore open: a
+  handler that calls `beginTransaction()` itself fails ("There is already an
+  active transaction"). Use `RunInTransaction` (`jardissupport/repository`),
+  which takes a savepoint when a transaction is open.
+- **`idle_in_transaction_session_timeout`.** The worker transaction stays open
+  while the handler runs. For a handler that may hang outside the database
+  (a remote call, say), set `idle_in_transaction_session_timeout` (PostgreSQL)
+  on the connection of the worker.
+- **The `cache` table is `UNLOGGED`:** no write-ahead log, so after a server
+  crash it is empty (a cache can be rebuilt) and it is not replicated to
+  standby servers.
+- **Expired cache rows are not removed by themselves** — `get()`/`has()` only
+  remove the row they hit, and `jardisadapter/cache` schedules nothing.
+  `bin/console cache:clean` calls `cleanExpired()` on every database layer of
+  the kernel cache; run it from cron, e.g.
+
+  ```sh
+  */15 * * * *  cd /path/to/project && make console ARGS=cache:clean
+  ```
+
+  Exit code `0`: every database layer cleaned. `1`: a layer reported a
+  failure (table missing or statement refused). `2`: setup error — no cache,
+  or `CACHE_LAYERS` without a `db` layer. Other layers (memory, apcu, redis)
+  expire by themselves and are not touched.
 
 ## Where things live
 
@@ -303,14 +361,15 @@ missing); how to replace the old index is described under "The Table" in the
 README of `jardissupport/acl`.
 
 `jardisadapter/messaging` (the queue behind `messaging()`, and the loop of the
-event worker) is preinstalled too. The other `jardisadapter/*` packages (`cache`,
-`eventdispatcher`, `logger`, `mailer`) are optional and NOT preinstalled, matching
+event worker) and `jardisadapter/cache` (the layers behind `cache()`) are
+preinstalled too. The other `jardisadapter/*` packages (`eventdispatcher`,
+`logger`, `mailer`) are optional and NOT preinstalled, matching
 "every adapter degrades to `null` when unconfigured" above. When a stack selection
 needs one, install it in the phpcli container — works even with the stack
 stopped:
 
 ```sh
-make composer-require PACKAGE=jardisadapter/cache
+make composer-require PACKAGE=jardisadapter/logger
 make composer-require PACKAGE=jardisadapter/mailer VERSION=^1.2
 ```
 
@@ -476,7 +535,8 @@ make console ARGS='events:consume'   # or once in the foreground
   the answer; no mapping, no retry logic and no SQL of its own.
 - **Transport.** Only a transport that can be consumed: `database`, `redis` or
   `rabbitmq` (`MESSAGING_TRANSPORT`, see `.env.example`). The `database` tables
-  per driver come with `make db-import` (see "Database queue schema").
+  per driver come with `make db-import` (see "Database queue schema"). On
+  PostgreSQL each event runs in one transaction, see "PostgreSQL without Redis".
 - **A failed attempt** is an answer that is not a success (`false`), a message that is
   not an envelope, or an exception of the handler. What it does depends on the
   transport (adapter code in `jardisadapter/messaging`):

@@ -60,4 +60,29 @@ final class DbImportInstalledPackagesTest extends TestCase
         self::assertNotFalse($indexes);
         self::assertContains('idx_acl_entries_group_record', $indexes->fetchAll(PDO::FETCH_COLUMN));
     }
+
+    public function testImportReportsCacheAndMessagingPackageSqlAndCreatesTheirTables(): void
+    {
+        $out = fopen('php://memory', 'w+');
+        $err = fopen('php://memory', 'w+');
+        self::assertIsResource($out);
+        self::assertIsResource($err);
+        $pdo = new PDO('sqlite::memory:', options: [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+
+        $exit = (new DbImport($out, $err))($this->root, '', $pdo);
+
+        rewind($out);
+        rewind($err);
+        $progress = (string) stream_get_contents($out);
+        self::assertSame(0, $exit, (string) stream_get_contents($err));
+        self::assertStringContainsString('vendor/jardisadapter/cache/resources/sql/sqlite.sql', $progress);
+        self::assertStringContainsString('vendor/jardisadapter/messaging/resources/sql/sqlite.sql', $progress);
+
+        $statement = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name");
+        self::assertNotFalse($statement);
+        $tables = $statement->fetchAll(PDO::FETCH_COLUMN);
+        self::assertContains('cache', $tables);
+        self::assertContains('domain_events', $tables);
+        self::assertContains('domain_event_subscriptions', $tables);
+    }
 }
