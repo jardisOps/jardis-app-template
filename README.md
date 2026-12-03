@@ -303,14 +303,15 @@ missing); how to replace the old index is described under "The Table" in the
 README of `jardissupport/acl`.
 
 `jardisadapter/messaging` (the queue behind `messaging()`, and the loop of the
-event worker) is preinstalled too. The other `jardisadapter/*` packages (`cache`,
-`eventdispatcher`, `logger`, `mailer`) are optional and NOT preinstalled, matching
+event worker) and `jardisadapter/cache` (the layers behind `cache()`) are
+preinstalled too. The other `jardisadapter/*` packages (`eventdispatcher`,
+`logger`, `mailer`) are optional and NOT preinstalled, matching
 "every adapter degrades to `null` when unconfigured" above. When a stack selection
 needs one, install it in the phpcli container — works even with the stack
 stopped:
 
 ```sh
-make composer-require PACKAGE=jardisadapter/cache
+make composer-require PACKAGE=jardisadapter/logger
 make composer-require PACKAGE=jardisadapter/mailer VERSION=^1.2
 ```
 

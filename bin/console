@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 use App\BuildHttpApp;
 use App\Console\AccessBackfill;
+use App\Console\CacheClean;
 use App\Console\ConsumeEvents;
 use App\Console\DbImport;
 use App\Console\DbReset;
@@ -56,6 +57,9 @@ switch ($command) {
         echo "  events:consume\n";
         echo "            event worker: hands the domain events of the domain's topic to its event router until\n";
         echo "            SIGTERM/SIGINT (exit 0); exit 2 without a domain event or without messaging\n";
+        echo "  cache:clean\n";
+        echo "            deletes the expired entries of the database layer of the kernel cache (CACHE_LAYERS with db);\n";
+        echo "            exit 1 when a database layer fails, 2 without a cache or without a database layer\n";
         exit(0);
 
     case 'kernel':
@@ -96,6 +100,15 @@ switch ($command) {
             exit(1);
         }
         exit((new ConsumeEvents())($app));
+
+    case 'cache:clean':
+        // Calls CacheDatabase::cleanExpired() of every database layer of the kernel cache. Logic and
+        // exit codes: App\Console\CacheClean.
+        if (isset($argv[2])) {
+            fwrite(STDERR, "cache:clean: takes no argument\n");
+            exit(1);
+        }
+        exit((new CacheClean())($kernel));
 
     default:
         fwrite(STDERR, sprintf("Unknown command '%s'. Try 'list'.\n", $command));
