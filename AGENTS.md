@@ -61,6 +61,15 @@ Before hand-building a reusable building block, consult the `packages-find-exist
 
 Composer plugin that distributes Jardis skills (into `.claude/skills` and `.agents/skills` of the consumer project) and aggregates `AGENTS.md` from Jardis vendor packages into the consumer project.
 
+<!-- source: jardisadapter/cache -->
+# jardisadapter/cache
+
+Multi-layer caching with write-through support and namespace isolation.
+
+- **Use when:** you need to cache data with priority-ordered layers, write-through persistence, or namespace-separated cache regions
+- **How:** load skill `adapter-cache` before touching the API — it carries the usage essentials and pitfalls.
+  Full reference: https://docs.jardis.io/en/adapter/cache
+
 <!-- source: jardisadapter/dbconnection -->
 # jardisadapter/dbconnection
 
