@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8cd8c98880688aedff3dc90bc7baa39c",
+    "content-hash": "8d4175abc074e433dc01243ecc664444",
     "packages": [
         {
             "name": "jardisadapter/cache",
-            "version": "v1.2.0",
+            "version": "v1.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jardisAdapter/cache.git",
-                "reference": "96c63ea1ff91e2bf5559a8cff0ef73015b308fd8"
+                "reference": "9ec3d49611b889007129539a1a545c39afb73ae4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisAdapter/cache/zipball/96c63ea1ff91e2bf5559a8cff0ef73015b308fd8",
-                "reference": "96c63ea1ff91e2bf5559a8cff0ef73015b308fd8",
+                "url": "https://api.github.com/repos/jardisAdapter/cache/zipball/9ec3d49611b889007129539a1a545c39afb73ae4",
+                "reference": "9ec3d49611b889007129539a1a545c39afb73ae4",
                 "shasum": ""
             },
             "require": {
@@ -72,9 +72,9 @@
                 "docs": "https://docs.jardis.io/en/adapter/cache",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisAdapter/cache/issues",
-                "source": "https://github.com/jardisAdapter/cache/tree/v1.2.0"
+                "source": "https://github.com/jardisAdapter/cache/tree/v1.2.1"
             },
-            "time": "2026-12-03T16:54:07+00:00"
+            "time": "2026-12-03T19:10:27+00:00"
         },
         {
             "name": "jardisadapter/dbconnection",
