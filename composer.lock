@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8d4175abc074e433dc01243ecc664444",
+    "content-hash": "b96fbe2661f660e01e21ec3515edd85e",
     "packages": [
         {
             "name": "jardisadapter/cache",
@@ -993,16 +993,16 @@
         },
         {
             "name": "jardissupport/factory",
-            "version": "v1.0.4",
+            "version": "v1.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jardisSupport/factory.git",
-                "reference": "b4a929d1f173471ae7a5607302b15569db0e02ff"
+                "reference": "7b5ef93abe1a62073014aed7bab55ec9a5a74f9c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisSupport/factory/zipball/b4a929d1f173471ae7a5607302b15569db0e02ff",
-                "reference": "b4a929d1f173471ae7a5607302b15569db0e02ff",
+                "url": "https://api.github.com/repos/jardisSupport/factory/zipball/7b5ef93abe1a62073014aed7bab55ec9a5a74f9c",
+                "reference": "7b5ef93abe1a62073014aed7bab55ec9a5a74f9c",
                 "shasum": ""
             },
             "require": {
@@ -1046,9 +1046,9 @@
                 "docs": "https://docs.jardis.io/en/support/factory",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisSupport/factory/issues",
-                "source": "https://github.com/jardisSupport/factory/tree/v1.0.4"
+                "source": "https://github.com/jardisSupport/factory/tree/v1.1.1"
             },
-            "time": "2026-10-01T14:36:26+00:00"
+            "time": "2026-12-05T21:25:40+00:00"
         },
         {
             "name": "jardissupport/repository",
@@ -2154,16 +2154,16 @@
     "packages-dev": [
         {
             "name": "jardis/dev-skills",
-            "version": "v1.52.6",
+            "version": "v1.54.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jardisTools/dev-skills.git",
-                "reference": "3be577b4dbb7c88f54191071446636a03e136b0e"
+                "reference": "f652fa0007bb58f49a839b753ab341401952d46a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisTools/dev-skills/zipball/3be577b4dbb7c88f54191071446636a03e136b0e",
-                "reference": "3be577b4dbb7c88f54191071446636a03e136b0e",
+                "url": "https://api.github.com/repos/jardisTools/dev-skills/zipball/f652fa0007bb58f49a839b753ab341401952d46a",
+                "reference": "f652fa0007bb58f49a839b753ab341401952d46a",
                 "shasum": ""
             },
             "require": {
@@ -2220,9 +2220,9 @@
                 "docs": "https://docs.jardis.io/en/skills",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisTools/dev-skills/issues",
-                "source": "https://github.com/jardisTools/dev-skills/tree/v1.52.6"
+                "source": "https://github.com/jardisTools/dev-skills/tree/v1.54.0"
             },
-            "time": "2026-12-02T08:47:32+00:00"
+            "time": "2026-12-06T05:25:20+00:00"
         },
         {
             "name": "myclabs/deep-copy",
