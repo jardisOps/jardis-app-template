@@ -41,7 +41,7 @@ counter aggregate (`lastNumber: int`):
 ```
 N1 "ReserveInvoiceNumber"  — conditional UPDATE lastNumber: n → n+1
    OnTrue → N2 uses the new value (nothing is handed on: N2 reads it explicitly in its
-            node body via `$ctx->latest(ReserveInvoiceNumber::class)?->data()` — dev surface)
+            node body via its typed getter, named in the stub head)
    lost CAS: the call answers 409 → reject → the run ends with 409
 ```
 

@@ -24,7 +24,7 @@ A declared query is the wrong means here. It is a paginated list of flat rows of
 ```php
 $response = $this->context(
     NotifyMemberHandler::class,
-    new NotifyMember(...),
+    $this->handle(NotifyMember::class, ...),
     depth: $ctx->depth() + 1
 )();
 

@@ -54,9 +54,8 @@ final class SendInvoiceToLedger extends ShopContext
 {
     private const URL = 'https://ledger.example.test/entries';
 
-    public function __invoke(ProcessContext $context): NodeResult
+    public function __invoke(SettleInvoiceContext $context): NodeResult
     {
-        /** @var SettleInvoice $cmd */
         $cmd = $context->input();
         $http = $this->resource()->http()
             ?? throw new \RuntimeException('The kernel has no http() service: ' . self::class);
@@ -135,7 +134,7 @@ $response = $meter->counter()->process()->createCounter($dto);
 public function __invoke(CounterCreated $event, string $tenant): DomainResponseInterface
 {
     return $this->handle(Reading::class)->process()->openReadingSeries(
-        new OpenReadingSeries(counterId: $event->counterId, tenant: $tenant, user: ''),
+        $this->handle(OpenReadingSeries::class, counterId: $event->counterId, tenant: $tenant, user: ''),
     );
 }
 ```

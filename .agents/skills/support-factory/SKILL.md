@@ -30,6 +30,7 @@ new Factory(?ContainerInterface $container = null, array $instances = [])
 $factory->get(string $id): mixed           // PSR-11, fallback chain
 $factory->has(string $id): bool            // PSR-11
 $factory->create(string $className, mixed ...$parameters): object  // always new, accepts params
+$factory->createWith(string $className, array $arguments = []): object  // like create(), args as one array: string keys named, int keys positional
 ```
 
 ## RESOLUTION ORDER
@@ -62,6 +63,7 @@ $factory->create(string $className, mixed ...$parameters): object  // always new
 - **No shared registry** — no `registerShared()`, instances not cached.
 - **Immutable** — `$instances` are `readonly`; no registration after construction.
 - Classes without a constructor: `create()` with parameters silently ignores them.
+- **Named argument `className` collides with `create()`'s first parameter** (`Error`: overwrites previous argument): use `createWith()` when constructor parameter names are not under your control. `create()` delegates to `createWith()`.
 
 ## LAYER
 - Application layer: use `Factory`

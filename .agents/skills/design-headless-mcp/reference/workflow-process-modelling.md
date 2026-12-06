@@ -44,10 +44,8 @@
    Two end nodes may carry the same `gives.name` only with an identical inner form (`V-PROC-OUTCOME-1`, replaces
    `V-PROC-ANSWER-4`). The union of outcomes is open: a new outcome is additive, an unknown `@outcome` is the error
    branch of the client, and renaming or removing an outcome is a contract break like a field rename.
-   Reference duty: for every aggregate a writer on a success path writes, the end node carries a field with `ref` on it
-   (blockers `V-PROC-ANSWER-1…3, 5, 6`: reference duty, "writes" from the call target, valid `ref`, object
-   form, at least one end node; `V-PROC-GIVES-1…4` for the node `gives`, `V-PROC-OUTCOME-1/2` for the outcome name;
-   `validate_process` reports them).
+   Reference duty: for every aggregate a writer on a success path writes, the end node carries a field with `ref` on it;
+   `validate_process` reports each breach (`V-PROC-ANSWER-*`, `V-PROC-GIVES-*`, `V-PROC-OUTCOME-*`) with its way out.
    **Filter per world:** a `ref` field is left out of the outer answer when its aggregate has no read door in the
    reader's world — neighbour BC (`{BC}Process::{name}()`, cross-BC call, `answers` of the door list) needs stance
    `domain` or wider, HTTP (`routes.php`, OpenAPI) `outside` or wider; inside (handler, process nodes) every field stays.

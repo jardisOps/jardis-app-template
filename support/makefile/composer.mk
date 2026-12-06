@@ -3,8 +3,8 @@ install: ## Run composer install
 	$(DOCKER_COMPOSE) run --rm --no-deps phpcli composer install --no-cache
 .PHONY: install
 
-update: ## Run composer update
-	$(DOCKER_COMPOSE) run --rm --no-deps -e XDEBUG_MODE=off phpcli composer update
+update: ## Run composer update (optional PACKAGES="vendor/a vendor/b" moves only these in composer.lock)
+	$(DOCKER_COMPOSE) run --rm --no-deps -e XDEBUG_MODE=off phpcli composer update $(PACKAGES)
 .PHONY: update
 
 autoload: ## Run composer dump-autoload

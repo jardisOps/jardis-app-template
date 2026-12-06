@@ -49,7 +49,7 @@ A node returns a `NodeResult`; the route it takes picks the next node. The edge 
 
 | Route | Meaning |
 |---|---|
-| `Route::OnTrue` | Yes / success — the default path (`NodeResult::ok($data)` takes it) |
+| `Route::OnTrue` | Yes / success — the default path |
 | `Route::OnFalse` | No — a decision answered no, or a rule in decision mode violated |
 | `Route::OnSkip` | Node not applicable — flow skips to the re-convergence point |
 | `Route::OnTimeout` | Planned recovery path: a service-side timeout translated into business routing |

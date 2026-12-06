@@ -33,7 +33,7 @@ The request has passed the route, the DTO and the process door; now a node runs,
 
 You write only what is left after the description, the model and these guarantees. So you never:
 
-- build a failure form, an error payload or a status by hand. A node ends with `NodeResult::reject(status, messageKey, context)` and the package forms 400, 404, 409 or 422; no status goes into `data`, none onto an edge.
+- build a failure form, an error payload or a status by hand: `NodeResult::reject(status, messageKey, context)` with a status from the node's `rejects[]` ends the node and the package forms the answer; no status goes into `data`, none onto an edge.
 - put a check of a command field into a node: empty, length, format, decimal pattern, existence of the root, stale write or duplicate. The capsule does it; a field-content 400 from a node does not exist in any form.
 - write a rule twice: no node body that re-judges what a bound Rule chain or a Rule node already judges.
 - filter, sort, page or count by hand, post-filter a query result, copy a query's SQL into a body, or write own SQL. A need for another selection is a query in the model (parameter, `where`, `orderBy`, `in`, join), read through `read(Handler, Filter)` in the own BC.
