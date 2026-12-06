@@ -24,11 +24,13 @@
    their lists in the answer.
    **Findings of a run (one form at every door).** `build`, `build_process`, `build_domain`,
    `validate_process` and `save_process` report a finding as
-   `{ruleId, severity, process, nodeId, file, line?, subject, message, hint}`;
+   `{ruleId, severity, process, nodeId, file, line?, subject, message, hint, cannot?}`;
    `validate_definitions_all` keeps its own rows (`severity` `error`·`warning`·…, `rule`,
    `message`) and adds `ruleId`, `v1Severity` and `subject` beside them. In that form `severity`
    is `blocker`, `warning` or `suggestion`, `subject` has exactly one of the forms
-   `{fields: [...]}`, `{field}`, `{query}`. A refusal of the model check, of the handle
+   `{fields: [...]}`, `{field}`, `{query}`. `cannot` appears only when the rule has a short sentence: the
+   English line of what the check refuses at this node form; the same sentences per node form
+   stand in the sheet `design-model-capabilities/reference/process.md`. A refusal of the model check, of the handle
    consistency, of the answer references or of the final bodies (undeclared reject, call,
    construct) carries every blocker of the run in `details.findings[]`; a refusal of the door,
    rule, query, event-node or value-list gates carries one blocker in `details.findings[]` and

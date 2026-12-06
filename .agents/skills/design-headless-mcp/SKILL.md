@@ -1,11 +1,11 @@
 ---
 name: design-headless-mcp
 description: Driving a Jardis workspace headless through `jardis mcp` - tools vs resources, Schema to Aggregate to Process to Build workflow, strategic design, doors. Use when an AI must design, build, or inspect a Jardis domain without a browser (MCP, save_doors, import_blueprint).
-zone: post-active
-persona: C
+zone: pre
+persona: A
 profile: jardis
-prerequisites: [generated-code-request-path]
-next: [generated-code-extend]
+prerequisites: [design-model-capabilities]
+next: []
 ---
 
 This skill is an index; the detail lives in `reference/`, one leaf per topic. Read exactly the leaf whose question matches your task, not all of them.
@@ -18,9 +18,7 @@ Driving a Jardis workspace headless through `jardis mcp` — Tools as actions vs
 
 This skill is the headless twin of driving the Jardis Designer by hand. There is deliberately no
 "Designer-Companion" persona in this bundle — an AI that drives
-`jardis mcp` end to end is doing that companion's job through a different transport. It keeps the `post-active`/`C` label deliberately: the moment `build`
-succeeds, this same AI is already the Persona-C implementer that `generated-code-extend`
-addresses next. The stretch is the transport (MCP calls instead of UI clicks), not the phase.
+`jardis mcp` end to end is doing that companion's job through a different transport. This skill ends with the build; phase 2 begins at the stub, and its entry is `generated-code-request-path`.
 
 ### Mandatory rules
 

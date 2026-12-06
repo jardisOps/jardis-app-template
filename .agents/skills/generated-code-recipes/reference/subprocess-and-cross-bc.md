@@ -16,7 +16,8 @@ public function __invoke(CounterChangeContext $ctx): NodeResult
     /** @var DomainResponseInterface $response */
     $response = $this->context(
         SendOpsNotificationHandler::class,
-        new SendOpsNotification(
+        $this->handle(
+            SendOpsNotification::class,
             counterId: \call_user_func(static fn(): mixed => throw new \RuntimeException('Sub-DTO-Feld counterId fuellen: NotifyOps')),   // open place: the developer's
             reason: $ctx->input()->reason   // derivable (same name and type in the calling input): handed on
         ),
@@ -38,15 +39,14 @@ public function __invoke(CounterChangeContext $ctx): NodeResult
 
 **Recipe 9 — Cross-BC write: translate → foreign door (process or command) → map response**
 
-A Cross-BC-Call node whose target **mutates** state in a foreign BC targets a **door of that BC** whose row in the owner's `Doors.json` stands at `domain` or wider. The foreign BC lies in your **own domain**; a target in another domain is no Cross-BC call — it is the blocker `V-XDOMAIN-TARGET`, and the way there is an External-Call node over HTTP (Recipe 2): its **process** (`process()->{process}()`) or a **command door** (direct BC-facade method `{lcfirst(command)}($dto)`) — never the write facade `{Agg}` of an aggregate, which is family-internal. `V-CONSUMED-EXISTS` checks the stance (Blocker when the door is missing or stands below `domain`; it stays silent for a target outside the own domain, which `V-XDOMAIN-TARGET` blocks). The Rules-Layer guards of a command bind to the command in every stance; the process rules of the owner apply only on the process path — pick the process when those must run. Reads stay on the foreign `{Agg}Read`. The generated Service (`{BC}/Service/<Name>.php` of the calling BC, `generated-code-extend` §1 and §10) is the ACL — it never passes the caller's DTO through unchanged.
+A Cross-BC-Call node whose target **mutates** state in a foreign BC targets a **door of that BC** whose row in the owner's `Doors.json` stands at `domain` or wider. The foreign BC lies in your **own domain**; a target in another domain is no Cross-BC call — it is the blocker `V-XDOMAIN-TARGET`, and the way there is an External-Call node over HTTP (Recipe 2): its **process** (`process()->{process}()`) or a **command door** (direct BC-facade method `{lcfirst(command)}($dto)`) — never the write facade `{Agg}` of an aggregate, which is family-internal. The Rules-Layer guards of a command bind to the command in every stance; the process rules of the owner apply only on the process path — pick the process when those must run. Reads stay on the foreign `{Agg}Read`. The generated Service (`{BC}/Service/<Name>.php` of the calling BC, `generated-code-extend` §1 and §10) is the ACL — it never passes the caller's DTO through unchanged.
 
 ```php
 // {BC}/Service/<Name>.php — generated scaffolding, __invoke() body is yours
 final class CheckStockInCatalog extends EcommerceContext
 {
-    public function __invoke(ProcessContext $context): NodeResult
+    public function __invoke(CrossBcServiceDemoContext $context): NodeResult
     {
-        /** @var CrossBcServiceDemo $cmd */
         $cmd = $context->input();
 
         /** @var Catalog $catalog */
@@ -59,12 +59,11 @@ final class CheckStockInCatalog extends EcommerceContext
         if (!$read->isSuccess() || $read->getData() === []) {
             return NodeResult::reject(ResponseStatus::NotFound, 'catalog.productNotFound', ['productIdentifier' => $cmd->productIdentifier]);   // 404, the run ends
         }
-        $current = $read->getData();   // root fields flat: ['@type' => 'product', 'identifier' => …, …]; children are {Child}Response objects (->); [] when not found
+        $current = $read->getData();   // root fields flat, children {Child}Response objects (generated-code-extend read-base-data-block-and-markers)
 
-        // 2) translate the own input into the foreign PROCESS input DTO (ACL) — an Update
-        //    door takes the PATCH (UpdateProductPatch, `Absent` = not delivered = unchanged):
-        //    name the address and the changed field only, never copy the rest of the current state
-        $update = new UpdateProductInCatalog(new UpdateProductPatch(
+        // 2) translate the own input into the class the door takes (stub head); a patch names the address and the changed field only
+        $update = $this->handle(UpdateProductInCatalog::class, $this->handle(
+            UpdateProductPatch::class,
             productIdentifier: $current['identifier'],
             price: $cmd->newPrice,
         ));
@@ -72,8 +71,7 @@ final class CheckStockInCatalog extends EcommerceContext
         // 3) write via a door of the foreign BC (here its process()) — never the foreign aggregate
         $response = $catalog->process()->updateProductInCatalog($update);
 
-        // 4) map the response back into the caller's own vocabulary (ACL) — never
-        //    pass the foreign DTO through unchanged
+        // 4) map the response back into the caller's own vocabulary (ACL)
         $answer = ['productIdentifier' => $current['identifier'], 'newPrice' => $cmd->newPrice];
 
         return $response->isSuccess() ? NodeResult::ok($answer) : NodeResult::route(Route::OnFalse, $answer);

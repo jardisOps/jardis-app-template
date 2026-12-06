@@ -29,7 +29,7 @@ Fact line: requires Jardis Builder ≥ 0.3.0.
 
 ## Reliance list
 
-Each line is a thing you never do in a body, because a station does it. Every generated stub with a hand body names this section in its header (`Before writing this body: dev-skill generated-code-request-path, section "Reliance list".`); the heading keeps its name.
+Each line is a thing you never do in a body, because a station does it. Every generated stub with a hand body names this section and the next in its header (`Before writing this body: dev-skill generated-code-request-path, sections "Order of means" and "Reliance list".`); both headings keep their names. The same header lists under `Uses` every element the model lets the body use, with the PHP form that reaches it and the text the model carries for it; what is not listed there is not allowed.
 
 1. **Rights** — never check a right, role or session; the HTTP outer door does it once (and, on a protected record, the generated door asks the access level before any node, one question at the owner and a second at the new owner when a dependent record is moved: 404 without sight, 403 `forbidden` when the level is too low, before any node); a node never answers 403, and a node rejection status outside 400, 401, 404, 405, 409, 422 is `V-NODE-REJECT-STATUS`.
 2. **Required / empty / type** — never re-check what the route guard, the process door or the command capsule check; a mandatory field is an input or column declaration, a minimum length is a Rule (422).
@@ -49,6 +49,8 @@ Reach for the means in this order and stop at the first that carries the need:
 3. **Aggregate** — field rules and behaviour come from columns, value lists and relations.
 4. **Closure** — a Rule body is the judgement, a Value body the computation; a Set has no body.
 5. **Node body** — only the business logic of the description of that one node.
+
+At a stub the node is the task; process flow and phases are no gap there. A missing access to what exists is closed in the model, only when missing: `reads` on the node, a new query only if none fits, never a query class by hand, then build — with the reject it forces (no record = empty data, the 404 is the node's). A judgement the node description asks for stays in the body; that a Closure could carry it you report, never move it (moving business logic is modelling).
 
 ## Two questions
 
