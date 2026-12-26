@@ -49,8 +49,8 @@ When the progress file has its own `## Preflight` section, run those checks as w
 
 | Phase | Skill |
 |---|---|
-| `concept` | `process-concept` |
-| `prd` | `process-write-prd` |
+| `concept` (the analysis) | `process-concept` |
+| `prd` (the concept) | `process-write-prd` |
 | `prd-review`, `plan-review` | `process-review-board` |
 | `plan` | `process-write-plan` |
 | `stage` | `process-run-stage` |

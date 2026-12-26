@@ -1,6 +1,6 @@
 ### 1. The four phases — step 3 Design in full, and the hand-code places of step 4
 
-3. **Design** — before the interview, concept or PRD, read `design-model-capabilities`: it names what every Jardis tool delivers without hand code and the capability table every concept and PRD carries. Then draw Aggregates, Processes, and declarative read Queries in the Jardis Designer
+3. **Design** — before the interview, analysis or PRD, read `design-model-capabilities`: it names what every Jardis tool delivers without hand code and the capability table every analysis and PRD carries. Then draw Aggregates, Processes, and declarative read Queries in the Jardis Designer
    (`jardis ui`). Queries (`Queries.json`) are the fourth designer,
    sibling of Aggregates/Processes: a BC-level artefact for read-only queries against an
    aggregate's data (condition tree, joins, parameters) without hand-written PHP — the Builder
