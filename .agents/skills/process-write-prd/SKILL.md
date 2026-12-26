@@ -1,6 +1,6 @@
 ---
 name: process-write-prd
-description: Use when the understanding sheet and target picture are approved and stage 1 starts — write the PRD that adds a solution part, error cases, states, limits, data paths and decisions, run the requirements board once, resolve every finding, get the human's confirmation.
+description: Use when the understanding sheet and target picture are approved and stage 1, the concept, starts — write the PRD that adds a solution part, error cases, states, limits, data paths and decisions, run the requirements board once, resolve every finding, get the human's confirmation.
 zone: process
 persona: O
 profile: core
@@ -10,7 +10,7 @@ next: [process-write-plan]
 
 ## Scope
 
-The approved understanding sheet states the requirement and the target picture shows what the result looks like. Neither shows what happens when something goes wrong, which states exist, where the limits are and where the data flows. The PRD states exactly that, and nothing else. The main session writes it; the human confirms it. No plan is written before the confirmation.
+Stage 1 is the concept; its document is the PRD. The approved understanding sheet states the requirement and the target picture shows what the result looks like. Neither shows what happens when something goes wrong, which states exist, where the limits are and where the data flows. The PRD states exactly that, and nothing else. The main session writes it; the human confirms it. No plan is written before the confirmation.
 
 ### 1. Entry
 
@@ -83,7 +83,7 @@ Roles:
 4. The board does not run a second time. The rulings are the gate; there is no re-check round.
 
 <!-- rule:decide-yourself-no-gate-waiver -->
-A human's "decide open points yourself" or "proceed autonomously" waives no gate. A general permission to go on alone does not cover the questions the gate never delegates. A question the human left open and the project cannot answer (code, knowledge pool, target artefact) is never settled by the main session, neither in the concept, nor in the PRD, nor by ruling a board finding on it as resolved. It goes to the open-question gate (`open-question-gate`, see `process-run-stage`); what the gate cannot decide stays in the progress head as `STOPP: <YYYY-MM-DD> · <question>` and is put to the human at the next approval.
+A human's "decide open points yourself" or "proceed autonomously" waives no gate. A general permission to go on alone does not cover the questions the gate never delegates. A question the human left open and the project cannot answer (code, knowledge pool, target artefact) is never settled by the main session, neither in the analysis, nor in the PRD, nor by ruling a board finding on it as resolved. It goes to the open-question gate (`open-question-gate`, see `process-run-stage`); what the gate cannot decide stays in the progress head as `STOPP: <YYYY-MM-DD> · <question>` and is put to the human at the next approval.
 
 ### 5. Confirmation
 

@@ -14,14 +14,15 @@ The plan cuts the confirmed PRD into work that one agent session can finish. Fir
 
 ### 1. Entry
 
-Read `docs/vorhaben/<name>/PROGRESS.md` and the PRD. The head must say phase `plan`, and the PRD must be confirmed. If it is not, go back to `process-write-prd`. Read the section `## Tasks` of the understanding sheet (`UNDERSTANDING.md`): the tasks the human accepted. Read `.claude/PROJECT_PROFILE.md` for the QA gates of the project.
+Read `docs/vorhaben/<name>/PROGRESS.md`, the PRD and the understanding sheet (`UNDERSTANDING.md`). The head must say phase `plan`, and the PRD must be confirmed. If it is not, go back to `process-write-prd`. Read `.claude/PROJECT_PROFILE.md` for the QA gates of the project.
 
 ### 2. Stages first, then phases
 
-1. The stages are the tasks of the understanding sheet: one stage per task, in the same order, with the same title (`## E<n> <title>`). Work out exactly these.
-   - If the plan has to differ (another order, a task split, joined, added or dropped), say why in one sentence at the start of the plan: plain text below its title and above the first stage, without a heading of its own.
-   - If the section `## Tasks` is missing or empty, cut the undertaking into stages yourself.
-   - Either way each stage ends in something that can be verified and released on its own.
+1. Cut the confirmed PRD into tasks yourself: one stage per task (`## E<n> <title>`), in the order in which they are built, one to about ten.
+   - The titles are in the language of the conversation and understandable without the code.
+   - Each stage ends in something that can be verified and released on its own.
+   - The human accepts the tasks with the plan.
+   - If an older understanding sheet still lists tasks under `## Tasks`, these apply: one stage per task, in the same order, with the same title. If the plan has to differ (another order, a task split, joined, added or dropped), say why in one sentence at the start of the plan: plain text below its title and above the first stage, without a heading of its own.
 2. Only then cut each stage into phases. A phase is one brief for one implementer session.
 3. Give every stage a stage plan with: goal, dependencies, the four lines `Generated`, `By hand`, `Done when` and `Halt`, phase list, file scope per phase, acceptance criteria (AK) per phase, dependencies between phases.
 4. Do not cut phases finer than needed and never split a phase afterwards. If the context of a phase does not suffice, the implementer's turn ends with a restart point; the assignment is not torn into two briefs. If a cut proves wrong, correct the plan itself before the next brief is written.

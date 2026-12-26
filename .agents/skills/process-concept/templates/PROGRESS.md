@@ -3,7 +3,7 @@
 ## Kopf
 - **Phase:** concept
 - **Stage:** —
-- **Next step:** Run the concept interview with the human and draft UNDERSTANDING.md and KONZEPT.html
+- **Next step:** Run the analysis interview with the human and draft UNDERSTANDING.md and KONZEPT.html
 - **Open decisions:** —
 - **Title:** <display name>
 - **Type:** feature

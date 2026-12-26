@@ -43,7 +43,7 @@ The lifecycle of a Jardis project runs **domain cut → packages → schema → 
    validation, …), check whether a Jardis package already covers it. → `packages-find-existing`.
 2. **Schema** — derive the domain's tables from the decided cut, or introspect an existing
    database. → `design-draft-schema`.
-3. **Design** — after `design-domain-cut` and before the interview, concept or PRD, read `design-model-capabilities`. Then draw Aggregates, Processes and declarative read Queries in the Jardis Designer (`jardis ui`), which also carries the strategic layer (classification, glossary, canvas "Steckbrief", planned BCs, Context Map); headless via `jardis mcp` → `design-headless-mcp`. In full: `start-orientation/reference/design-step-and-hand-code-places.md`.
+3. **Design** — after `design-domain-cut` and before the interview, analysis or PRD, read `design-model-capabilities`. Then draw Aggregates, Processes and declarative read Queries in the Jardis Designer (`jardis ui`), which also carries the strategic layer (classification, glossary, canvas "Steckbrief", planned BCs, Context Map); headless via `jardis mcp` → `design-headless-mcp`. In full: `start-orientation/reference/design-step-and-hand-code-places.md`.
 4. **Implement** — write the behaviour inside the generated Command/Handler/Action stubs.
    → `generated-code-extend` (plus its siblings, see the routing map below); the order of work from model to QA is its §11 "The way".
 
@@ -65,7 +65,7 @@ The lifecycle of a Jardis project runs **domain cut → packages → schema → 
 | Review a frontend plan or component against Jardis's stack-agnostic frontend rules | `foundation-frontend-review` |
 | Pick the right design pattern (Facade, Strategy, Repository, …) for a problem | `foundation-patterns` |
 | Write a test, or decide what to do about a failing one | `foundation-testing` |
-| Decide what to model: what a Jardis tool setting already generates (child commands, validators, business keys, value lists, query filters, process nodes), what Jardis lacks, and the capability table for a concept or PRD — before any interview | `design-model-capabilities` |
+| Decide what to model: what a Jardis tool setting already generates (child commands, validators, business keys, value lists, query filters, process nodes), what Jardis lacks, and the capability table for an analysis or PRD — before any interview | `design-model-capabilities` |
 | Get login, users, roles and tenants without modelling them: import the Builder blueprint `access` (variant `tenant`, the only one), set `AUTH_TOKEN_KEY`, first owner, invitations | section 4 "Importing Access"; `design-headless-mcp` (`import_blueprint`), `support-auth`, `core-kernel` |
 | Drive an entire Jardis workspace headless — no browser, an AI or script calls `jardis mcp` directly | `design-headless-mcp` |
 | Classify a subdomain (Core/Supporting/Generic), maintain a BC's glossary or canvas ("Steckbrief"), or plan a not-yet-built BC — headless, additive to the code-generation workflow | `design-headless-mcp` |
@@ -80,7 +80,7 @@ The lifecycle of a Jardis project runs **domain cut → packages → schema → 
 | Keep decisions, pitfalls and current facts in a knowledge pool under `.claude/wissen/` | `knowledge-maintain-pool`, `knowledge-record-decision` |
 | Decide how much process a task needs, or what to offer at the end of a chat | `process-choose-tier` |
 | Learn what the environment already does before proposing something new | `process-check-existing` |
-| Run an undertaking: concept, PRD, plan, stage runs, verification, close, or continue one | `process-concept` → `process-write-prd` → `process-write-plan` → `process-run-stage` → `process-verify` → `process-close`; continue: `process-resume`; review roles: `process-review-board` (section 6) |
+| Run an undertaking: analysis, concept, plan, stage runs, verification, close, or continue one | `process-concept` → `process-write-prd` → `process-write-plan` → `process-run-stage` → `process-verify` → `process-close`; continue: `process-resume`; review roles: `process-review-board` (section 6) |
 
 ### 5. Tiers — how much process a task needs
 

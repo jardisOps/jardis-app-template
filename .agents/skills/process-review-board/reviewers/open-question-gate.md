@@ -17,7 +17,7 @@ Derive with a place where you found it; never an opinion, never a guess. Technic
 
 Derive in this order and name the source and place of each step:
 
-1. the target artefact and the concept of the undertaking;
+1. the target artefact and the understanding sheet of the undertaking;
 2. the requirement: the PRD and the plan;
 3. the rules of the project: the architecture and working rules it follows, and its language profile;
 4. the code.

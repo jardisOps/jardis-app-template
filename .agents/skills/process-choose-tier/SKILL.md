@@ -19,7 +19,7 @@ Process is a means against size and risk, not a default. Before any work, pick t
 | **0 Answer** | A question, an explanation, a comment, a typo | No process. Answer directly. |
 | **1 Single action** | **One** thing in **one** place, no open decision, doable in one go (a knowledge update, a doc sync, a clear bugfix) | The main dialogue does it itself, without apparatus. Hygiene of section 3. In a Jardis project name in one sentence the bounded context and the rule the change belongs to (`design-domain-cut` section 3). Run only the gates the change touches; text and docs trigger no full QA run. |
 | **2 Small assignment** | One thing that is big, loud or needs isolation — **or several subtasks**, even when each one alone would be a single action | One sub-agent per subtask with a short brief (in a Jardis project it names owner, aggregate and rule, `design-domain-cut` section 3); independent ones in parallel where the tool can, otherwise one after another with a fresh context per role. The main dialogue keeps the task list, supervises and verifies against ground truth. It does not do the work itself. Otherwise as tier 1. |
-| **3 Undertaking** | An open decision, several dependent steps, new architecture, a new or moved bounded-context boundary, a public API or observable behaviour, data, migration or security | The full process in stages 0 to 4: concept, PRD, plan, stage runs, verification, close. Orchestrator, task list, review board, verifier, QA gates per `PROJECT_PROFILE` for every stage. Start with `process-concept`. |
+| **3 Undertaking** | An open decision, several dependent steps, new architecture, a new or moved bounded-context boundary, a public API or observable behaviour, data, migration or security | The full process in stages 0 to 4: analysis, concept, plan, stage runs, verification, close. Orchestrator, task list, review board, verifier, QA gates per `PROJECT_PROFILE` for every stage. Start with `process-concept`. |
 
 ### 2. Escalation
 
@@ -35,7 +35,7 @@ Before proposing anything at tier 2 or 3, run `process-check-existing`: a propos
 
 ### 3. Small-change hygiene
 
-Runs without concept, PRD, review board or verifier, but never without hygiene. It applies at every tier.
+Runs without analysis, concept, review board or verifier, but never without hygiene. It applies at every tier.
 
 1. Update the documentation in the same move.
 2. Add tests for changed logic.
