@@ -1,6 +1,6 @@
 ---
 name: design-model-capabilities
-description: Before any interview, concept, PRD or brief for a Jardis project — what each Jardis tool (schema, aggregate, value list, query, process, closure, field map, strategic layer) delivers without hand code, what Jardis does not have, and the mandatory capability table.
+description: Before any interview, analysis, PRD or brief for a Jardis project — what each Jardis tool (schema, aggregate, value list, query, process, closure, field map, strategic layer) delivers without hand code, what Jardis does not have, and the mandatory capability table.
 zone: pre
 persona: A
 profile: jardis
@@ -13,13 +13,13 @@ The law (§1), what Jardis does NOT have (§3), the mandatory artefact form (§4
 
 ## Scope
 
-Capability map of the Jardis modelling tools for the AI that decides WHAT is modelled, not only for the AI that builds. It answers one question per model element: which setting of which tool already produces the behaviour? Whose element it is (bounded context, aggregate, invariant) is answered before, in `design-domain-cut`. Read it BEFORE the first interview question, concept or PRD line — an interview held without it offers uninformed options ("remove an assignment via PUT" instead of the generated `Remove{Child}` command). Field-level detail of one artefact lives in the tool doors (`design-headless-mcp`); this skill is the decision layer above them.
+Capability map of the Jardis modelling tools for the AI that decides WHAT is modelled, not only for the AI that builds. It answers one question per model element: which setting of which tool already produces the behaviour? Whose element it is (bounded context, aggregate, invariant) is answered before, in `design-domain-cut`. Read it BEFORE the first interview question, analysis or PRD line — an interview held without it offers uninformed options ("remove an assignment via PUT" instead of the generated `Remove{Child}` command). Field-level detail of one artefact lives in the tool doors (`design-headless-mcp`); this skill is the decision layer above them.
 
 ### 1. The law
 
 1. Whatever is built on Jardis must know and use the capabilities of EVERY Jardis tool completely, for every model element. Programming what a setting already generates is a defect, not a shortcut.
 2. Order of means: declarative tools first (Process, Query, Aggregate including its schema-column settings and value lists, field map, strategic layer) → a Closure only where a rule crosses an aggregate boundary → hand code only in the hand-code places (§2.9; table in `generated-code-extend` §10).
-3. This knowledge is required when the interview is held and the PRD is written, not only at build time. Every option, concept line and PRD decision names the carrying capability.
+3. This knowledge is required when the interview is held and the PRD is written, not only at build time. Every option, analysis line and PRD decision names the carrying capability.
 4. "Jardis cannot do this" is a finding only with a cited row of §3 or a rule id (zone "What a node cannot do", `reference/process.md`); without one it is a question about the cut. Ask which building block carries the requirement: a bounded context of its own, an aggregate, a process, a query, a closure; one that fits no place in the bounded context at hand usually belongs to another (examples: the last three rows of §3).
 
 Doors: every write goes through a door (MCP tool or the matching UI surface). Hand-edited definition files are not a supported entry. "MCP" columns below name the tool or resource; "UI" names the surface.
@@ -70,7 +70,7 @@ A capability that is missing is not replaced by hand code: extend the model and 
 
 ### 4. Mandatory artefact form
 
-Before an interview option is offered, a concept line written or a brief sent, the artefact carries this table for every model element. A closure or hand code may appear only after the declarative row says "not available".
+Before an interview option is offered, an analysis line written or a brief sent, the artefact carries this table for every model element. A closure or hand code may appear only after the declarative row says "not available".
 
 | Model element | BC · aggregate | Jardis capability (tool · setting) | Used / deliberately not used (reason) |
 |---|---|---|---|

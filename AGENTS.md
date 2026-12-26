@@ -21,14 +21,14 @@ Merge and push are gates of the human: the session never merges or pushes on its
 
 | Phase | Skill |
 |---|---|
-| Concept (stage 0) | `process-concept` |
-| PRD (stage 1) | `process-write-prd` |
+| Analysis (stage 0) | `process-concept` |
+| Concept (stage 1) | `process-write-prd` |
 | Plan (stage 2) | `process-write-plan` |
 | Build a stage | `process-run-stage` |
 | Check a stage, accept the whole | `process-verify` |
 | Close | `process-close` |
 | Continue after an interruption | `process-resume` |
-| Review board for PRD or plan | `process-review-board` |
+| Review board, PRD or plan | `process-review-board` |
 | Review a change before a commit | `code-review-change` |
 | Record a decision or a lesson | `knowledge-record-decision` |
 | Keep the knowledge pool | `knowledge-maintain-pool` |

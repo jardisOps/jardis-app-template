@@ -1,6 +1,6 @@
 ---
 name: process-concept
-description: Use when a task is an undertaking (tier 3) and stage 0 starts — concept interview, understanding sheet, target picture or executable example, human approval, project folder docs/vorhaben/<name>/ with progress file, pool scaffold and project profile when missing.
+description: Use when a task is an undertaking (tier 3) and stage 0, the analysis, starts — interview, understanding sheet, target picture or executable example, human approval, project folder docs/vorhaben/<name>/ with progress file, pool scaffold and project profile when missing.
 zone: process
 persona: O
 profile: core
@@ -10,7 +10,7 @@ next: [process-write-prd]
 
 ## Scope
 
-Stage 0 turns an idea into an approved target picture before anything is specified or built. The result is a project folder with a progress file and a concept artefact the human has accepted. Nothing after this stage starts without that acceptance. The main session runs this stage and is the only writer of the files it creates.
+Stage 0, the analysis, turns an idea into an approved target picture before anything is specified or built. The result is a project folder with a progress file and an analysis artefact the human has accepted. Nothing after this stage starts without that acceptance. The main session runs this stage and is the only writer of the files it creates. As in the skill name, the key `concept` in the progress head means this stage.
 
 ### 1. Start
 
@@ -41,16 +41,16 @@ Clarify one point at a time. Before the first question, read `.claude/PROJECT_PR
 1. Ask one question. Ask the next only when the current one is answered unambiguously.
 2. Accept no silent assumption. Where the human has not said it, ask; where the project can answer, read it first (code, knowledge pool, `process-check-existing` for what the environment already does).
 3. Cover at least: the goal in one sentence, who uses the result and how, what it must not do, the error and empty cases, what is explicitly out of scope. In a Jardis project also settle, per `design-domain-cut`: the bounded context that owns the change and why, data and aggregate touched, rules that must hold at once, neighbours and external systems, doors that open.
-4. Record every settled point in the concept artefact, not in a chat summary.
-5. In a Jardis project the capability table of `design-model-capabilities` (model element, BC · aggregate, Jardis capability with tool and setting, used or deliberately not used with reason) is a mandatory part of the concept: read `design-domain-cut` first (whose task is it?), then `design-model-capabilities` (which setting carries it?), both before the first question, and offer interview options only from capabilities the latter names.
+4. Record every settled point in the analysis artefact, not in a chat summary.
+5. In a Jardis project the capability table of `design-model-capabilities` (model element, BC · aggregate, Jardis capability with tool and setting, used or deliberately not used with reason) is a mandatory part of the analysis: read `design-domain-cut` first (whose task is it?), then `design-model-capabilities` (which setting carries it?), both before the first question, and offer interview options only from capabilities the latter names.
 6. An undertaking has exactly one bounded context. When the ticket or the wish also touches others, keep this one to its own context and propose to the human one undertaking of its own per further context, each with the same ticket. Never widen this one, and start none of them yourself.
 
 <!-- rule:decide-yourself-no-gate-waiver -->
-A human's "decide open points yourself" or "proceed autonomously" waives no gate. A general permission to go on alone does not cover the questions the gate never delegates. A question the human left open and the project cannot answer (code, knowledge pool, target artefact) is never settled by the main session, neither in the concept, nor in the PRD, nor by ruling a board finding on it as resolved. It goes to the open-question gate (`open-question-gate`, see `process-run-stage`); what the gate cannot decide stays in the progress head as `STOPP: <YYYY-MM-DD> · <question>` and is put to the human at the next approval.
+A human's "decide open points yourself" or "proceed autonomously" waives no gate. A general permission to go on alone does not cover the questions the gate never delegates. A question the human left open and the project cannot answer (code, knowledge pool, target artefact) is never settled by the main session, neither in the analysis, nor in the PRD, nor by ruling a board finding on it as resolved. It goes to the open-question gate (`open-question-gate`, see `process-run-stage`); what the gate cannot decide stays in the progress head as `STOPP: <YYYY-MM-DD> · <question>` and is put to the human at the next approval.
 
-### 5. Concept artefact
+### 5. Analysis artefact
 
-The concept artefact has three forms. The understanding sheet is written for every undertaking; a picture or an executable example stands next to it wherever there is something to see.
+The analysis artefact has three forms. The understanding sheet is written for every undertaking; a picture or an executable example stands next to it wherever there is something to see.
 
 | Form | Examples | File |
 |---|---|---|
@@ -58,7 +58,7 @@ The concept artefact has three forms. The understanding sheet is written for eve
 | Picture | HTML pages showing the screens, states and flows; a sketch | `docs/vorhaben/<name>/KONZEPT.html` |
 | Executable example | a test, a golden file, a sample response | in the project's own test or fixture location, named in the progress file |
 
-Apart from the sheet the artefact is never prose: the sheet is the one allowed text form, and its sections are fixed. Create `KONZEPT.html` for every undertaking that has something to see. For a change without a surface, the executable example carries the concept and `KONZEPT.html` states where it lives. Draft the artefacts while the interview runs and show them to the human as they grow.
+Apart from the sheet the artefact is never prose: the sheet is the one allowed text form, and its sections are fixed. Create `KONZEPT.html` for every undertaking that has something to see. For a change without a surface, the executable example takes the place of the picture and `KONZEPT.html` states where it lives. Draft the artefacts while the interview runs and show them to the human as they grow.
 
 The sheet has exactly these headings in this order, each kept even when empty:
 
@@ -66,7 +66,6 @@ The sheet has exactly these headings in this order, each kept even when empty:
 - `## Problem`: what is wrong or missing.
 - `## Goal`: what must be true at the end.
 - `## Acceptance criteria`: a numbered list (`1.`, `2.`, ...), each criterion observable.
-- `## Tasks`: the technical tasks the undertaking is divided into, in the order in which they are built. A numbered list from 1, one line `<n>. <Title>` per task, one to about ten. The titles are in the language of the conversation and understandable without the code; the heading stays `## Tasks`. The human accepts the tasks with the sheet, and the plan works out exactly these (`process-write-plan`).
 - `## Affected`: one line per thing, `` - <Kind> `<Name>` ``; the kind is one word for the sort of thing, for example `Aggregate`, `Process`, `Module`.
 - `## Documents`: one line per document, a Markdown link with a path relative to the undertaking folder.
 
@@ -76,7 +75,7 @@ For a bug, two sections follow `## Goal`: `## Reproduced` and `## Cause`. `## Ca
 
 The human accepts the sheet and the picture or example; no one else does. Show them, name what it fixes and what it leaves open, and ask for a yes.
 
-- **No yes, no next stage.** A change request goes back into the interview. The next stage, the PRD, starts from the approved sheet, not from the conversation.
+- **No yes, no next stage.** A change request goes back into the interview. The next stage, the concept, starts from the approved sheet, not from the conversation.
 - **Change after the approval.** A sheet line changed after the approval ends with the mark `(Addendum)`; the line itself says what changes and what is to be redone.
 - On approval, save a screenshot of the picture as `docs/vorhaben/<name>/KONZEPT.png` with the browser tool at hand. If none is available, say so and ask the human to save it.
 - Set the progress head to phase `prd`, stage `—`, and a next step naming the PRD as one line. Fill in the goal and the path of the approved artefact. An open question stays in the head as `STOPP: <YYYY-MM-DD> · <question>` and blocks autonomous work.
@@ -102,4 +101,4 @@ The human accepts the sheet and the picture or example; no one else does. Show t
 - Continue an existing undertaking: `process-resume`
 - Pool layout and templates: `knowledge-maintain-pool`
 - Check what the environment already does: `process-check-existing`
-- Next stage after approval: the PRD, `process-write-prd`
+- Next stage after approval: the concept (`PRD.md`), `process-write-prd`
