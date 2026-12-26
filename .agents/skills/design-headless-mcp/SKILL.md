@@ -12,7 +12,7 @@ This skill is an index; the detail lives in `reference/`, one leaf per topic. Re
 
 ## Triggers
 
-Driving a Jardis workspace headless through `jardis mcp` — Tools as actions vs Resources as read-only, the Workspace to Schema to Aggregate to Process to Build to Code-read workflow, the strategic-design surface (glossary, BC canvas ("Steckbrief"), planned BCs, Context-Map edges with the eight canonical DDD patterns, and the read-only drift check declared-vs-real coupling), the Type-A GUI-replacement pattern (output directory via update_project_settings, code via code-file/code-tree resources, a new workspace means a new process), documented workspace-registry limits, computed columns (`computed` on `save_aggregate`), process input types from the backend (`inputTypes`, `valueList`), the transaction default with its opt-out warning (`runInTransaction`, `V-PROC-TX-OPTOUT`), declared class `versions` (`update_domain_manifest`, resource `jardis://domain/{domain}/manifest`), blueprint import (`import_blueprint`, resource `jardis://blueprints`, its 404/412/409 refusals), the door stances of a bounded context (`save_doors`, resources `jardis://doors/{domain}/{subdomain}/{bc}` and `jardis://doors/{domain}`, `V-DOOR-0`), and structured error envelopes (confirm flags, BUILD_RUNNING/DRAFT_EXISTS). Use when an AI must design, build, or inspect a Jardis domain without a browser.
+Driving a Jardis workspace headless through `jardis mcp` — Tools as actions vs Resources as read-only, the Workspace to Schema to Aggregate to Process to Build to Code-read workflow, the strategic-design surface (glossary, BC canvas ("Steckbrief"), planned BCs, Context-Map edges with the eight canonical DDD patterns, and the read-only drift check declared-vs-real coupling), the Type-A GUI-replacement pattern (output directory via update_project_settings, code via code-file/code-tree resources, a new workspace means a new process), documented workspace-registry limits, computed columns (`computed`, `computedBy` on `save_aggregate`), process input types from the backend (`inputTypes`, `valueList`), the transaction default with its opt-out warning (`runInTransaction`, `V-PROC-TX-OPTOUT`), declared class `versions` (`update_domain_manifest`, resource `jardis://domain/{domain}/manifest`), blueprint import (`import_blueprint`, resource `jardis://blueprints`, its 404/412/409 refusals), the door stances of a bounded context (`save_doors`, resources `jardis://doors/{domain}/{subdomain}/{bc}` and `jardis://doors/{domain}`, `V-DOOR-0`), and structured error envelopes (confirm flags, BUILD_RUNNING/DRAFT_EXISTS). Use when an AI must design, build, or inspect a Jardis domain without a browser.
 
 ## Scope
 
@@ -41,6 +41,8 @@ supply the confirmation, then retry.
 
 ### Navigation
 
+Before step 1 the cut stands: subdomains, bounded contexts, relationships and aggregates from `design-domain-cut`. Subdomains, planned BCs and context map can be stored before any schema exists.
+
 The walk of §2 in order (each step in full in its leaf):
 
 1. **Workspace** — point `jardis mcp` at a project root → `reference/workflow-workspace-and-schema.md`
@@ -57,13 +59,13 @@ Navigation: one leaf per topic under `reference/`. Pick the row whose question f
 |---|---|
 | I want the surface in one view: Tools act vs Resources read, the build-control tools (`run_qa`, `run_make_target`, `post_studio_card`), the studio resources, why not to memorise the catalogue (§1) | reference/surface-tools-resources.md |
 | I start the walk (§2, steps 1-2): point the workspace at a project root, declare class versions, import a ready-made BC with `import_blueprint`, write the schema with `import_schema` | reference/workflow-workspace-and-schema.md |
-| I persist an aggregate graph with `save_aggregate` (§2, step 3): `graph.adopts`, `identifier`, `computed`, the mtime `CONFLICT`, `suggest_aggregate_edges` | reference/workflow-aggregate-save.md |
-| I set the format markers of an aggregate (§2, step 3): `tenant`/`user`, `access` (per-record protection), `writeOnly`, the retired `visibility`, request attributes | reference/workflow-aggregate-format-markers.md |
-| I model a process (§2, steps 4-5): `save_naming`, `create_process`/`save_process`, input types, `gives`, `@outcome`, transaction, the access statement, sharing as a node call | reference/workflow-process-modelling.md |
+| I persist an aggregate graph with `save_aggregate` (§2, step 3): `graph.adopts`, `identifier`, `computed`/`computedBy` (calculation at the column), the mtime `CONFLICT`, `suggest_aggregate_edges` | reference/workflow-aggregate-save.md |
+| I set the format markers of an aggregate (§2, step 3): how to write `tenant`/`user`, `access`, `writeOnly`, what is refused, the retired `visibility` | reference/workflow-aggregate-format-markers.md |
+| I model a process (§2, steps 4-5): `save_naming`, `create_process`/`save_process`, input types, `gives`, `@outcome`, transaction, the access statement, sharing as a node call, the `jardis://process-node-work/…` list a node body gets | reference/workflow-process-modelling.md |
 | I build and read back (§2, steps 6-7): `build`/`build_domain`, findings, `BUILD_RUNNING`, `code-tree`/`code-file` | reference/workflow-build-and-read-code.md |
 | I report to the human while a studio builds (§2, studio build control): cards, fixed answer ids, `run_qa` and `run_make_target` preconditions | reference/workflow-studio-build-control.md |
 | I capture strategy (§2 continued): glossary, Steckbrief, planned BCs, subdomain classification, value lists from rights, BC-declared ENV keys (`save_bc_env`), the Context Map and its drift Resource | reference/workflow-strategic-and-context-map.md |
-| I work on the Rules-Layer (§2 continued): `save_closures`, catalog merge, lifecycle tools, the Closure `…/work` package, aggregate delete, a rule node in a process | reference/workflow-rules-layer-closures.md |
+| I work on the Rules-Layer (§2 continued): `save_closures`, the form of a catalog entry and a binding, catalog merge, lifecycle tools, the Closure `…/work` package, aggregate delete, a rule node in a process | reference/workflow-rules-layer-closures.md |
 | I work on the Queries-Layer (§2 continued): `save_queries`, `chain` and join pairs, `probe_query`, usage and consequences | reference/workflow-queries-layer.md |
 | I decide who reaches a door (§2 continued): `save_doors`, door stances, access rows, the `middleware` setting, `sessionProcesses`, `groupLookup`, `groupDoors`, `backfillPrelude`, the rights list | reference/workflow-doors-and-project-settings.md |
 | I meet a confirm gate (`rename_value_list`, `set_stack_selection`) or want the Schema to SQL export (§2 continued) | reference/workflow-confirm-gates-and-sql-export.md |
@@ -85,9 +87,10 @@ Navigation: one leaf per topic under `reference/`. Pick the row whose question f
   running server — the live surface is the only catalogue, there is no inventory document.
 - Build control of the board: Tools `run_qa`, `run_make_target`, `stop_make_target`,
   `post_studio_card`; Resources `jardis://project/make-targets`, `jardis://studios`,
-  `jardis://studios/{name}`, `jardis://closed-studios`, `jardis://mcp-log/{name}` (full log
+  `jardis://studios/{name}`, `jardis://studios/{name}/changes` (what the studio changed in the
+  model since its fork), `jardis://closed-studios`, `jardis://mcp-log/{name}` (full log
   of a prior `build`/`build_process`/`build_domain`/`run_qa` call, and the findings file of a
   `build_domain` run) — see §2 "Studio build control" (workflow-studio-build-control).
 - Once generated code exists and you are implementing behaviour inside it: `generated-code-extend`.
-- Designing a schema's content from a domain idea instead of introspecting a live database, then
+- Designing a schema's content from the decided cut instead of introspecting a live database, then
   feeding it through `import_schema`: `design-draft-schema`.

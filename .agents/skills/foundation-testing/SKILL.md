@@ -47,7 +47,7 @@ Before changing test or code:
 2. What ACTUALLY happens? Debug output, read involved code.
 3. Decide:
    - Behaviour correct → adapt test, comment why old expectation was wrong.
-   - Behaviour wrong → fix bug, test stays.
+   - Behaviour wrong → first ask whether this place should have the job at all: if another place already does it, remove the code here; otherwise fix the bug. The test of the behaviour stays.
 
 **Forbidden:**
 
@@ -148,7 +148,7 @@ final class CreateCounterTest extends MeterDeviceTestCase   // generated base
 }
 ```
 
-`getData()` is the flat business object — read `getData()['<field>']` directly (root fields only: in a read answer the children are `{Child}Response` objects, `getData()['orderItem'][0]->productIdentifier`, and bulk `items` are objects too); the 400 / 404 / 409 / 422 answers (and the 403 of a protected record, `forbidden` with `context`) carry `@type` `validation` (`fields[]={field, reason, message, messageKey}`) / `notFound` (`context`) / `concurrencyConflict` / `ruleViolation`; at a process door a typed 4xx `data` is exactly `@type` plus the form's fields (plus a declared `messageKey`), other 4xx pass through unchanged. `getErrors()` is context-keyed (`array<string, list<string>>`); on the wire it is an object, `{}` when empty — reliably filled only for a 500; a 4xx carries its cause in `data` (`fields[]` / `context` / `rule`+`messageKey`), so a test asserts the reason on `getData()`, not on `getErrors()`.
+`getData()` is the flat business object — read `getData()['<field>']` directly (root fields only: in a read answer the children are `{Child}Response` objects, `getData()['orderItem'][0]->productIdentifier`, and bulk `items` are objects too); the 400 / 404 / 409 / 422 answers (and the 403 of a protected record, `forbidden` with `context`) carry `@type` `validation` (`fields[]={field, reason, message, messageKey}`) / `notFound` (`context`) / `concurrencyConflict` / `ruleViolation`; at a process door a typed 4xx `data` is exactly `@type` plus the form's fields (plus a declared `messageKey`), other 4xx pass through unchanged. `getErrors()` is context-keyed (`array<string, list<string>>`); on the wire it is an object, `{}` when empty. A 4xx carries its cause in `data` (`fields[]` / `context` / `rule`+`messageKey`), so a test asserts the reason on `getData()`, not on `getErrors()`; a 500 answers with both empty, the cause is in the log.
 
 Never assert SQL / PDO calls — assert the response and the persisted state via a second read: `$domain->counter()->counter()->getCounterById(...)`. Reads stay on the public chain; the harness is for writes only.
 

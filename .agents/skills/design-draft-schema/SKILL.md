@@ -1,19 +1,19 @@
 ---
 name: design-draft-schema
-description: Drafts the content of a Jardis Schema.json (snake_case tables, typed columns, primary and foreign keys, indexes) from a plain-text domain idea, for import through MCP import_schema or the jardis ui schema import, never as a file placed by hand.
+description: Drafts the content of a Jardis Schema.json (snake_case tables, typed columns, primary and foreign keys, indexes) from the decided domain cut, for import through MCP import_schema or the jardis ui schema import, never as a file placed by hand.
 zone: pre
 persona: A
 profile: jardis
-prerequisites: []
+prerequisites: [design-domain-cut]
 next: [generated-code-extend]
 ---
 
 ## Driving rules
 
-1. Ask for the domain idea (one paragraph). If vague: **one** sharp clarifying question, not an interrogation.
+1. Start from the decided cut (`design-domain-cut`): bounded context, aggregates, invariants. If it is missing, settle it first; tables are derived from aggregates, never the other way round. If a point stays vague: **one** sharp clarifying question, not an interrogation.
 2. Tables = plural snake_case. Implicit collections → own tables. Column names: the name conventions that attach a validator without code match the lower-cased name `email` / `*_email`, `url` / `*_url` / `website`, `phone` / `phone_*` / `*_phone`, `uuid` / `*_uuid`, `iban` / `*_iban`; a camelCase name such as `contactEmail` attaches none (`design-model-capabilities`, `reference/schema.md`).
 3. Every table: PK (`int` autoincrement default; UUID only if domain dictates). Business identifier → `unique` index. Lookup/filter column → non-unique `index`.
-4. FKs **optional** — only include when the relation is unambiguous. Otherwise `foreignKeys: {}` and let the Designer model relations interactively.
+4. FKs: inside an aggregate, parent and child are linked by an FK. If a relation is not settled by the cut, leave `foreignKeys: {}` and let the Designer model it interactively. A reference to another aggregate of the same BC is by default a plain column with its business key, or its `id` (FK allowed) where `access.via` or an existing schema needs it. A reference to another BC is always a plain column with the business key, never an FK.
 5. Output = one complete `Schema.json` block + explicit assumption list. This block is a **draft handed to an authoring door**, not a file you write into the workspace yourself — Jardis definition files are maintained exclusively by the app.
 
 Handing the draft over — two doors, same result:
@@ -89,9 +89,9 @@ The `type` vocabulary is closed (the table below is the whole list); a token out
 - **Identifier columns:** every business object typically has an internal `int` PK (`id`) **and** a public business identifier (`identifier`, often `varchar(36)` UUID7). Unique index on the business identifier. Child tables (`erm: many`) get their own `identifier` column with a single-column unique index too — the Aggregate declares it as `identifier {stage: column}`; without it finding ID-2 appears.
 - **Active period:** "active period" in the idea → `activeFrom` (`date` or `datetime`, per whether a time of day matters; not nullable) + `activeUntil` (same type, nullable = open period).
 - **Lookup tables:** categories/types/statuses get their own table even when described as enums.
-- **Single PK only:** exactly **one** PK column per table. A composite (multi-column) PK is a hard build error (S7). Junction/N:M tables therefore get a surrogate PK + two FKs, never a composite PK.
-- **Junctions:** many-to-many → explicit junction table with surrogate PK + two FK columns.
-- **No relations in Schema.json unless obvious.** Relations are modelled later in the Designer — leave them out here.
+- **Single PK only:** exactly **one** PK column per table. A composite (multi-column) PK is a hard build error (S7). Junction/N:M tables therefore get a surrogate PK, never a composite PK; which of their columns are FKs says the next point.
+- **Junctions:** many-to-many inside one aggregate → junction table with surrogate PK + two FK columns. Between two aggregates → a child table of the aggregate that owns the assignment, or an aggregate of its own if the assignment has its own life cycle.
+- **Only settled relations in Schema.json:** parent and child inside an aggregate (rule 4). Leave out everything the cut has not decided; it is modelled later in the Designer.
 
 ### 4. Example
 

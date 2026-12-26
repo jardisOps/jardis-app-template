@@ -38,12 +38,16 @@ The solution part has this format:
 
 ```markdown
 ## Solution
-- **BC:** the bounded context or area the change lives in
+- **BC:** the bounded context or area that owns the change, and the rule or data that makes it the owner
+- **Boundaries:** unchanged, or what does not fit (goes to the human); aggregates and invariants touched
+- **Relationships:** neighbours and external systems: direction, call or event, door and its stance; `none` if there are none
 - **New:** what is added
 - **Changed:** what existing thing is altered
 ```
 
 Describe the solution in building blocks of the model: Aggregate, Process, Query, Rule, Value list and the like. Every line under `New` and `Changed` answers the check question "can the model express this?". What the model does not carry is first a question about the cut (which building block carries it); if nothing does, it is written as an open point for the human to decide (when working on Jardis itself: a capability built in the package or generator), not as a hand-code item and not as a workaround. Hand code exists only in the places of `generated-code-extend` section 10 (Jardis projects only) and uses Jardis artefacts only.
+
+In a Jardis project `Boundaries` and `Relationships` follow `design-domain-cut`; an undertaking moves no boundary itself.
 
 The decisions part has this format, one block per decision:
 
@@ -68,7 +72,7 @@ Run the requirements board exactly once per undertaking, blind and in parallel, 
 Roles:
 
 - The skeptic is always part of it: unproven assumptions, missing requirements, scope creep.
-- Every further role needs a reason taken from the nature of the work: the domain is modelled (domain expert, domain strategy), there is a public API, a business decision is open, there is a user interface (interface and flow role). "A backend track exists" is no reason.
+- Every further role needs a reason taken from the nature of the work: the domain is modelled (domain expert, domain strategy; the latter is mandatory for a new application or a new bounded context), aggregates, value objects or repositories are cut (tactical domain design, Jardis projects only), there is a public API, a business decision is open, there is a user interface (interface and flow role). "A backend track exists" is no reason.
 - Where the tool cannot run agents in parallel, run the roles one after another, each in a fresh context.
 
 ### 4. Findings
@@ -79,7 +83,7 @@ Roles:
 4. The board does not run a second time. The rulings are the gate; there is no re-check round.
 
 <!-- rule:decide-yourself-no-gate-waiver -->
-A human's "decide open points yourself" or "proceed autonomously" waives no gate. A question the human left open and the project cannot answer (code, knowledge pool, target artefact) is never settled by the main session, neither in the concept, nor in the PRD, nor by ruling a board finding on it as resolved. It goes to the open-question gate (`open-question-gate`, see `process-run-stage`); what the gate cannot decide stays in the progress head as `STOPP: <YYYY-MM-DD> · <question>` and is put to the human at the next approval.
+A human's "decide open points yourself" or "proceed autonomously" waives no gate. A general permission to go on alone does not cover the questions the gate never delegates. A question the human left open and the project cannot answer (code, knowledge pool, target artefact) is never settled by the main session, neither in the concept, nor in the PRD, nor by ruling a board finding on it as resolved. It goes to the open-question gate (`open-question-gate`, see `process-run-stage`); what the gate cannot decide stays in the progress head as `STOPP: <YYYY-MM-DD> · <question>` and is put to the human at the next approval.
 
 ### 5. Confirmation
 

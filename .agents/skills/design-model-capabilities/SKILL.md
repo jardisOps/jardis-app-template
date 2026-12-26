@@ -13,7 +13,7 @@ The law (§1), what Jardis does NOT have (§3), the mandatory artefact form (§4
 
 ## Scope
 
-Capability map of the Jardis modelling tools for the AI that decides WHAT is modelled, not only for the AI that builds. It answers one question per model element: which setting of which tool already produces the behaviour? Read it BEFORE the first interview question, concept or PRD line — an interview held without it offers uninformed options ("remove an assignment via PUT" instead of the generated `Remove{Child}` command). Field-level detail of one artefact lives in the tool doors (`design-headless-mcp`); this skill is the decision layer above them.
+Capability map of the Jardis modelling tools for the AI that decides WHAT is modelled, not only for the AI that builds. It answers one question per model element: which setting of which tool already produces the behaviour? Whose element it is (bounded context, aggregate, invariant) is answered before, in `design-domain-cut`. Read it BEFORE the first interview question, concept or PRD line — an interview held without it offers uninformed options ("remove an assignment via PUT" instead of the generated `Remove{Child}` command). Field-level detail of one artefact lives in the tool doors (`design-headless-mcp`); this skill is the decision layer above them.
 
 ### 1. The law
 
@@ -28,33 +28,27 @@ Doors: every write goes through a door (MCP tool or the matching UI surface). Ha
 
 #### Navigation
 
-Navigation: one leaf per topic under `reference/` (the per-tool sections §2.1–§2.9). Pick the row whose question fits the task.
+Navigation: one leaf per topic under `reference/` (the per-tool sections §2.1–§2.9 and the example for §4). Pick the row whose question fits the task.
 
 | Question the leaf answers | Leaf |
 | --- | --- |
 | Which Schema.json column or index setting yields which validator, key or stamp (type, nullable, length, unique, auto, enum, default, name conventions, PK/FK)? | reference/schema.md |
-| Which aggregate setting (erm, source, relates, required, adopt, depend, identifier, computed, eventIdentifier, orderBy, nesting, size) yields which generated behaviour, and what do the `tenant`/`user` markers, the per-record `access` statement and `writeOnly` do? | reference/aggregate-settings.md |
+| Which aggregate setting (erm, source, relates, required, adopt, depend, identifier, computed, eventIdentifier, orderBy, nesting, size) yields which generated behaviour, and what do the `tenant`/`user` markers and `writeOnly` do? | reference/aggregate-settings.md |
+| How are the records of an aggregate protected per person (`access`, the number per root table, groups, sharing at creation, 403/404)? | reference/aggregate-access.md |
 | Which commands does an aggregate tree yield, with which fields, answers and facade doors? | reference/aggregate-commands-and-answers.md |
 | How are value lists bound, and how is a property renamed (field map)? | reference/value-lists-and-field-map.md |
-| What can a declared query express (joins, parameters, where/op, chain, limit, total, "my records"), and what do the door stances of `Doors.json` do? | reference/queries-and-doors.md |
-| Which process and node settings exist (input types, node kinds, edges, rejects, gives, end node, reads, access statement)? | reference/process.md |
-| When and how is a Closure (rule, value, set) declared, bound and answered (422)? | reference/closures.md |
+| What can a declared query express (joins, parameters, where/op, chain, limit, total, "my records"), and what do the door stances and the access rows (share a record) of `Doors.json` do? | reference/queries-and-doors.md |
+| Which process and node settings exist (input types, node kinds, edges, rejects, gives, end node, reads, access statement)? | reference/process-settings.md |
+| What can a node NOT do: what does the process validator refuse, per node kind, for every node and for the end node? | reference/process.md |
+| When and how is a Closure (rule, value, set, Domain Service) declared, bound and answered (422)? | reference/closures.md |
 | Which strategic elements (manifests, planned BC, BC canvas ("Steckbrief"), glossary, context map) and tooling surfaces (stack, build, reading, studios, human-only handles) exist? | reference/strategic-and-tooling.md |
+| What does the mandatory capability table (§4) look like when it is filled in? | reference/capability-table-example.md |
 
 #### Continuation 2.9 — where the hand code sits
 
-Where the hand code sits (full table: `generated-code-extend` §10):
+The one table of places and allowed dependencies is `generated-code-extend/reference/ablage.md` (§10); as a tree: `start-orientation/reference/design-step-and-hand-code-places.md`.
 
-```
-{BC}/
-├── Model/{Agg}/                                 generated, never edited
-├── Process/{Name}/Command/Handler/Action/{Node}.php   node body (hand; a Rule or Event node is generated whole)
-├── Closure/{Name}.php                           rule / closure body (hand)
-└── Service/{Name}.php                           Domain Service (hand)
-App/                                             delivery only, no domain logic (App/middleware.php is regenerated)
-```
-
-A capability that is missing is not replaced by hand code: extend the model and rebuild; if nothing carries it, stop and tell the human what is missing. When working on Jardis itself, additionally build it in the package or generator. If the human explicitly instructs another way, follow it (the responsibility is theirs), after saying once that it departs from the model way and noting the departure in the code or the project.
+A capability that is missing is not replaced by hand code: extend the model and rebuild; if nothing carries it, stop and tell the human what is missing, and build nothing of your own beside it. Another way only on the human's explicit instruction (`start-orientation` §1 (c)).
 
 ### 3. What Jardis does NOT have — do not plan for it
 
@@ -62,7 +56,7 @@ A capability that is missing is not replaced by hand code: extend the model and 
 |---|---|
 | Minimum/maximum size of a child list (only "at least 1" via `required`) | `required: true` for ≥1; any other bound is a closure or a database constraint |
 | Uniqueness within a parent (e.g. one role per contact and organization) | a database unique index (409 `duplicate`) or a closure |
-| A field that references another aggregate | store the foreign business key in a plain column; check existence with a closure that reads the other aggregate's list |
+| A field that references another aggregate | store the foreign business key in a plain column; check existence with a closure that reads the other aggregate's list; only within the own BC. If the other aggregate lives in another BC, a process asks through that BC's door |
 | Composite unique key as public key from client-sent columns | none; a composite index stays DDL, the public key is one unique column |
 | Per-field regex or read-only flag in `Aggregate.json` (a write-only field exists: `writeOnly`) | column convention, value list, length/type; otherwise a closure |
 | Child ordering as data (position, move up/down) | `orderBy` on the derived follow-up query only |
@@ -78,19 +72,8 @@ A capability that is missing is not replaced by hand code: extend the model and 
 
 Before an interview option is offered, a concept line written or a brief sent, the artefact carries this table for every model element. A closure or hand code may appear only after the declarative row says "not available".
 
-| Model element | Jardis capability (tool · setting) | Used / deliberately not used (reason) |
-|---|---|---|
-
-Example (Contact / Organization):
-
-| Model element | Jardis capability | Used / not used |
-|---|---|---|
-| E-mail and phone of an organization | schema column convention `email`, `phone` → `Email`, `Phone` validators | used — no code |
-| Role of a contact at an organization | value list `ContactOrganizationRole` bound to the child column → `ContainOneOf`, 400 `invalid`, closed OpenAPI enum | used — no code |
-| Assign / remove a contact ↔ organization | aggregate: child `erm: many` `contactOrganization` → `AddContactOrganization` / `RemoveContactOrganization`, exposed as two processes (`accepts: ["Contact.AddContactOrganization"]`) | used — not "remove by PUT" |
-| Contact list filtered by organization | query `contactList`: left join on the child + optional parameter `organizationNumber` | used; check `total` with `probe_query` |
-| Organization must exist when assigned | closure `OrganizationExists` (reads `organizationList`, `limit: 1`, `total > 0`), wrapper bound to `Contact`/`AddContactOrganization` chain | closure — not available declaratively (no foreign-aggregate reference field) |
-| Organization with contacts must not be deleted | closure `OrganizationHasNoContacts` bound to `RemoveOrganization` | closure — not available declaratively (no configurable cascade/restrict) |
+| Model element | BC · aggregate | Jardis capability (tool · setting) | Used / deliberately not used (reason) |
+|---|---|---|---|
 
 Rows without a Jardis capability name are not allowed. "Deliberately not used" needs a reason that survives a reviewer.
 
@@ -110,12 +93,12 @@ Rows without a Jardis capability name are not allowed. "Deliberately not used" n
 
 - §1, §2 → „1. The law“, „2. Per tool — what you get without writing code“ (this index; §2.1–§2.9 below)
 - §2.1 → „2.1 Schema (column and index settings)“ (schema)
-- §2.2 → „2.2 Aggregate (designer graph)“ (aggregate-settings, aggregate-commands-and-answers)
+- §2.2 → „2.2 Aggregate (designer graph)“ (aggregate-settings, aggregate-access, aggregate-commands-and-answers)
 - §2.3, §2.7 → „2.3 Value lists“, „2.7 Field map“ (value-lists-and-field-map)
-- §2.4 → „2.4 Queries“, incl. „2.4a Door stances“ (queries-and-doors)
-- §2.5 → „2.5 Process“ (process)
+- §2.4 → „2.4 Queries“, incl. „2.4a Door stances“, „2.4b Access rows“ (queries-and-doors)
+- §2.5 → „2.5 Process“ (process-settings; the zone „What a node cannot do“ in process)
 - §2.6 → „2.6 Closures (rules, values, sets)“ (closures)
-- §2.8, §2.9 → „2.8 Strategic layer“, „2.9 Tooling surfaces and hand-code surfaces“ (strategic-and-tooling; the hand-code tree of §2.9 is in this index)
+- §2.8, §2.9 → „2.8 Strategic layer“, „2.9 Tooling surfaces and hand-code surfaces“ (strategic-and-tooling); „Continuation 2.9 — where the hand code sits“ (this index)
 - §3 → „3. What Jardis does NOT have — do not plan for it“ (this index)
-- §4 → „4. Mandatory artefact form“ (this index)
+- §4 → „4. Mandatory artefact form“ (this index; example in capability-table-example)
 - §5, §6 → „5. Reading order before the first interview“, „6. Reference“ (this index)

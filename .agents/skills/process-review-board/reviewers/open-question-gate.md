@@ -29,6 +29,7 @@ These questions are never delegable. Return UNDECIDABLE at once for:
 - scope beyond the PRD;
 - everything that changes the target picture or a visible surface (send the picture with it);
 - a contradiction of the PRD's wording;
+- the boundary of a bounded context, which context owns a datum, a door to the outside, whether a rule holds at once or later, and quantities on which the cut depends;
 - publication, cost or third parties.
 
 All others are delegable. If the answer contradicts the plan, say what in the plan must change.

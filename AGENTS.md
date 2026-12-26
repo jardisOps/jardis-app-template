@@ -39,7 +39,7 @@ Merge and push are gates of the human: the session never merges or pushes on its
 
 Start with `start-orientation`: it routes every question. Before hand-building a reusable component, check `packages-find-existing`. Rules: `foundation-architecture`, `foundation-patterns`, `foundation-testing`, `foundation-php`, `foundation-frontend-review`.
 
-Model, generate, program: no other way. No `vendor/` patch; hand code only in stubs and `App/**`. No stub fits: extend the model and rebuild; if nothing carries it, stop, tell the human, build nothing of your own.
+Model, generate, program: no other way. No `vendor/` patch; hand code only in stubs and `App/**`. No stub fits: report it to the modeller; if nothing carries it, stop, tell the human, build nothing of your own.
 
 ## Reviewer roles
 

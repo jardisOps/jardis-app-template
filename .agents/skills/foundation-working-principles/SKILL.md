@@ -29,6 +29,7 @@ A runtime error or an unexpected result is a question about a value, not about a
 - Print the actual values (`var_export`, a log line, a debugger) at each link of the chain.
 - Check every link on its own: input, each intermediate result, output. Read the packages involved.
 - Act only once the evidence shows where the value goes wrong. A fix that rests on a hunch is a second guess.
+- Before the fix, ask whether this place should have the job at all. If another place, a package or the database already does it, the faulty code goes away.
 
 ### 3. Check design choices against the five pillars
 

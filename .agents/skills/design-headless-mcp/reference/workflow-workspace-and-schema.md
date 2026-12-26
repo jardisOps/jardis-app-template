@@ -4,13 +4,14 @@ One walk from an empty workspace to readable generated code. Each step is a Tool
 
 1. **Workspace** — point the running `jardis mcp` process at a project root (passed at process
    start). If the domain structure does not exist yet, build it up with the structural tools
-   (create a domain, add a bounded context, add an aggregate) before importing schema.
+   (domain, subdomains, planned or real bounded contexts, context map) as the decided cut says
+   (`design-domain-cut`), then import the schema and save the aggregates.
    The domain's **class versions** the HTTP layer may serve (`X-Jardis-Version: v2`) are declared
    with `update_domain_manifest` field `versions` (`["v2", …]`, each `^v[1-9][0-9]*$`, whole-list
    overwrite, `[]` clears) and read back through the resource `jardis://domain/{domain}/manifest`;
    a build writes them to `src/Api/{Domain}/versions.php` and into the OpenAPI contract
-   (`generated-code-versioning` §3). The build warns `V-VERSION-DRIFT` when a declared version has
-   no `v{N}/` class or a `v{N}/` directory is not declared.
+   (`generated-code-versioning` §3). The answer of `build_domain` and `jardis://findings/{domain}` carry
+   `V-VERSION-DRIFT` when a declared version has no `v{N}/` class or a `v{N}/` directory is not declared.
    **Blueprint import — a ready-made bounded context instead of `add_bc` plus hand-modelling.**
    Read the static resource `jardis://blueprints` first (readable without a license): a list of
    `{name, description, category, variants[]}`. `import_blueprint {domain, subdomain, bc, blueprint,

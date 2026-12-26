@@ -2154,16 +2154,16 @@
     "packages-dev": [
         {
             "name": "jardis/dev-skills",
-            "version": "v1.54.0",
+            "version": "v1.56.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jardisTools/dev-skills.git",
-                "reference": "f652fa0007bb58f49a839b753ab341401952d46a"
+                "reference": "24db589db754fd9f72fd8435f1a557e18d6f7b7d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisTools/dev-skills/zipball/f652fa0007bb58f49a839b753ab341401952d46a",
-                "reference": "f652fa0007bb58f49a839b753ab341401952d46a",
+                "url": "https://api.github.com/repos/jardisTools/dev-skills/zipball/24db589db754fd9f72fd8435f1a557e18d6f7b7d",
+                "reference": "24db589db754fd9f72fd8435f1a557e18d6f7b7d",
                 "shasum": ""
             },
             "require": {
@@ -2171,7 +2171,7 @@
                 "php": ">=8.3"
             },
             "require-dev": {
-                "composer/composer": "2.10.3",
+                "composer/composer": "2.11.4",
                 "phpstan/phpstan": "2.2.3",
                 "phpunit/phpunit": "11.5.55",
                 "squizlabs/php_codesniffer": "3.13.6"
@@ -2220,9 +2220,9 @@
                 "docs": "https://docs.jardis.io/en/skills",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisTools/dev-skills/issues",
-                "source": "https://github.com/jardisTools/dev-skills/tree/v1.54.0"
+                "source": "https://github.com/jardisTools/dev-skills/tree/v1.56.0"
             },
-            "time": "2026-12-06T05:25:20+00:00"
+            "time": "2026-12-26T10:54:51+00:00"
         },
         {
             "name": "myclabs/deep-copy",

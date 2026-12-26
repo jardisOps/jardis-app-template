@@ -24,7 +24,7 @@ public function __invoke(CounterChangeContext $ctx): NodeResult
         depth: $ctx->depth() + 1
     )();
 
-    return (new MapResponse())($response);
+    return $this->handle(MapResponse::class)($response);
 }
 ```
 
@@ -87,6 +87,6 @@ final class CheckStockInCatalog extends EcommerceContext
 
 **Rules:** the foreign BC facade itself (`$this->handle({TargetBC}::class)`) is fine to hold — `product()`/`process()`/the command doors are its own public surface, not an internal hop; a foreign aggregate, its write facade, its repository and SQL stay off-limits (V6). Same-BC writes stay on the kernel seam (Recipe 3 Case A) — this recipe is only for a write into a **different** BC.
 
-**Dev-body 4xx failure form.** A dev body (custom, sub-process, cross-BC or external-call node) refuses with `NodeResult::reject(ResponseStatus, $messageKey, $context, $errors)` — only 4xx is allowed, a 5xx case is an exception, not a `reject()` (workflow 5.1, `generated-code-workflow-api` §2/§7). The door builds the failure form from the **context keys it knows** (`BuildFailureForm`, package `response`): 400 `validation` from `fields`, 404 `notFound`, 409 `concurrencyConflict` from `reason` / `aggregate` / `violated`, 422 `ruleViolation` from `rule`; every other context key travels as the `context` of the form, and a form field you do not name stays empty (nothing is filled from `errors` or the node name). Any other 4xx (401/403/405) has no form of its own and is passed through as `{messageKey, context}` — except in an External-Call node, where the other system's 401, 403 and 405 are no refusal of your node: `MapExternalResponse` throws `ExternalFailureException` and the door answers 500 (Recipe 2). The message key a node declares for the status (`rejects(status, key)` on the node's exit) joins `data['messageKey']` of every status >= 400; without one the key named in `reject(...)` is used. The status must be declared in the node's `rejects[]` (`V-NODE-REJECT-UNDECLARED`). So to answer 404 or 422 from a cross-BC service, `reject` with that status and the form's context keys, not free-form business keys.
-**Contract side:** a Process door declares 422 `ruleViolation` in its OpenAPI whenever a Rule or a dev body of its **own** BC is reachable (a Custom/Query node with a body, also through sub-processes) — with an own-BC dev body reachable the `messageKey` is an open string (no enum), with only Rules reachable it stays the enum of the Rule keys; a cross-BC or external call alone declares no 422 in the contract unless its node lists the status in `rejects[]` (the door then declares it with the node's message key); it passes through at runtime either way. `responses[]` never carries the 422 itself.
+**Dev-body 4xx.** A dev body (custom, sub-process, cross-BC or external-call node) refuses with `NodeResult::reject(ResponseStatus, $messageKey, $context, $errors)`; the status must be declared in the node's `rejects[]`. Which context keys become the failure form, which message key stands, and when the door's OpenAPI declares the 422: `generated-code-workflow-api/reference/answer-and-failure-forms.md`. In an External-Call node the other system's 401, 403 and 405 are no refusal of your node but a 500 (Recipe 2).
+**Contract side:** `responses[]` never carries the 422 of a cross-BC or external call; the node's `rejects[]` does.
 

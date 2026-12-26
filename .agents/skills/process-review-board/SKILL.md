@@ -30,12 +30,12 @@ Name every chosen role and the reason in one line before anything is started. "A
 |---|---|---|
 | `prd-review-skeptic` | requirements | Always. |
 | `prd-review-domain-expert` | requirements | The PRD models a domain, or a domain decision is open. The domain comes with the assignment. |
-| `prd-review-ddd-strategy` | requirements | Contexts, domain language or a public API are cut or changed. |
+| `prd-review-ddd-strategy` | requirements | Contexts, domain language or a public API are cut or changed. Mandatory for a new application or a new bounded context. |
 | `prd-review-frontend-ux` | requirements | The PRD has a user interface. |
 | `plan-review-architecture` | design | Default. |
 | `plan-review-test-strategy` | design | Default. |
 | `plan-review-packages` | design | The plan touches new package APIs (profile jardis). |
-| `plan-review-ddd-tactics` | design | The plan cuts aggregates, value objects or repositories (profile jardis). |
+| `plan-review-ddd-tactics` | requirements; design only if the plan changes the cut | Aggregates, value objects or repositories are cut (profile jardis). |
 | `plan-review-php` | design | The plan is mostly PHP code with error handling and edge cases that matter. |
 | `plan-review-frontend-architecture` | design | The plan has a user interface. |
 | `plan-review-frontend-tests` | design | The plan has a user interface. |
@@ -52,7 +52,7 @@ Hand each role exactly this and nothing more:
 1. The text of its source file, or its installed reviewer by name (see section 4).
 2. The reviewed document: the PRD with the approved understanding sheet and the target picture, or the plan (with its lines `Generated`, `By hand`, `Done when` and `Halt` per stage) with the confirmed PRD.
 3. The acceptance list of the undertaking.
-4. For the domain expert: the domain. For frontend roles: the stack. For the packages role: the area the plan touches.
+4. For the domain expert: the domain. For the strategic design role: the context map, glossary and canvases of the bounded contexts concerned, where the project has them. For frontend roles: the stack. For the packages role: the area the plan touches.
 5. A hard deadline in tool calls. What a role did not reach it marks as a question.
 
 Never hand over your reasoning, the answers of the other roles or a hunch about where the problem is. That is what "blind" means. The reviewers only read; none of them writes a file.

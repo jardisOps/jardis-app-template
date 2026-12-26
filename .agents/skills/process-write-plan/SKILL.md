@@ -14,16 +14,20 @@ The plan cuts the confirmed PRD into work that one agent session can finish. Fir
 
 ### 1. Entry
 
-Read `docs/vorhaben/<name>/PROGRESS.md` and the PRD. The head must say phase `plan`, and the PRD must be confirmed. If it is not, go back to `process-write-prd`. Read `.claude/PROJECT_PROFILE.md` for the QA gates of the project.
+Read `docs/vorhaben/<name>/PROGRESS.md` and the PRD. The head must say phase `plan`, and the PRD must be confirmed. If it is not, go back to `process-write-prd`. Read the section `## Tasks` of the understanding sheet (`UNDERSTANDING.md`): the tasks the human accepted. Read `.claude/PROJECT_PROFILE.md` for the QA gates of the project.
 
 ### 2. Stages first, then phases
 
-1. Cut the undertaking into stages: each ends in something that can be verified and merged on its own.
+1. The stages are the tasks of the understanding sheet: one stage per task, in the same order, with the same title (`## E<n> <title>`). Work out exactly these.
+   - If the plan has to differ (another order, a task split, joined, added or dropped), say why in one sentence at the start of the plan: plain text below its title and above the first stage, without a heading of its own.
+   - If the section `## Tasks` is missing or empty, cut the undertaking into stages yourself.
+   - Either way each stage ends in something that can be verified and released on its own.
 2. Only then cut each stage into phases. A phase is one brief for one implementer session.
 3. Give every stage a stage plan with: goal, dependencies, the four lines `Generated`, `By hand`, `Done when` and `Halt`, phase list, file scope per phase, acceptance criteria (AK) per phase, dependencies between phases.
 4. Do not cut phases finer than needed and never split a phase afterwards. If the context of a phase does not suffice, the implementer's turn ends with a restart point; the assignment is not torn into two briefs. If a cut proves wrong, correct the plan itself before the next brief is written.
 5. Keep the derivation of a cut out of the plan; it belongs in its own evidence file, linked from the plan.
 6. A plan line changed after its release ends with the mark `(Addendum)`; the line itself says what changes and what is to be redone.
+7. A stage added after the release stands at the end of the plan, never in between: `## E<n> <title> (Addendum)`, `<n>` being the number of the last stage plus one, with the same lines and phases as the others. The other stages keep their numbers. The total in the head line `Stage` follows the number of stages in the plan.
 
 ```markdown
 ## E1 <stage title>
@@ -72,7 +76,7 @@ Run the design board exactly once per undertaking, on the plan, blind and in par
 
 - Default: two roles, architecture and test strategy.
 - Add the packages role only when the plan touches new package APIs; it then consults `packages-find-existing` instead of loading a battery of package skills.
-- Add a further role only with a reason from the nature of the work, such as tactical domain design or a user interface.
+- Add a further role only with a reason from the nature of the work, such as a plan that changes the cut of the aggregates (tactical domain design, Jardis projects only) or a user interface.
 - Where the tool cannot run agents in parallel, run the roles one after another, each in a fresh context.
 
 Merge the answers into one list, rule on every finding (work it into the plan or reject it with a reason) and send every finding that names a fork or open decision to the human. Working the findings into the plan is the gate; there is no second run.

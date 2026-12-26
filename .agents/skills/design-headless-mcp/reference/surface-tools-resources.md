@@ -21,6 +21,18 @@ Build-control surface of the board (studios = the project's undertakings under
   the current room of a studio; answering it is the human's gate, no tool.
 - `jardis://studios/{name}` (Resource template) — one studio: its record, rooms, documents
   and the cards with their state; `jardis://studios` lists all open studios.
+- `jardis://studios/{name}/changes` (Resource template) — what ONE studio changed in the model
+  since the fork of its branch, compared as definitions, not as text lines:
+  `{branch, baseBranch, mergeBase, unsaved, total{new, changed, removed}, groups[], changes[]}`,
+  each change `{kind, name, location, parent?, key, change, counted, renamedFrom?, before?}` with
+  `change` one of `new`, `changed`, `removed` (a renamed element is `changed` and carries
+  `renamedFrom`; `before` stands on a removed element). `unsaved: true` means "now" is the work
+  folder of the studio, uncommitted files included; `false` means the tip of its branch. `total`
+  and `groups` count only the rows with `counted: true`: entities, columns, nodes and process
+  edges never count, they are part of their element. Read-only — read it again after changing
+  the model instead of remembering it. Errors: `NOT_FOUND` for an unknown studio; 409 with
+  `STUDIO_CHANGE_NO_GIT`, `STUDIO_CHANGE_NO_BRANCH`, `STUDIO_CHANGE_NO_BASE` or
+  `STUDIO_CHANGE_NO_ANCESTOR`. Same answer over HTTP: `GET /api/studios/{name}/changes`.
 - `jardis://closed-studios` (Resource) — the closed and discarded studios, newest first;
   read-only.
 

@@ -57,8 +57,8 @@ Navigation: one leaf per topic under `reference/` (§3, §4). Pick the row whose
 
 | Question the leaf answers | Leaf |
 | --- | --- |
-| Which HTTP status and CLI exit code belongs to each DomainResponse status, and what does `data` carry? (§3) | reference/status-mapping.md |
-| What does the envelope look like — JSON examples, time/decimal format, list ReadResult, reading back after a write? (§3) | reference/envelope-and-examples.md |
+| Which HTTP status and CLI exit code belongs to each DomainResponse status? (§3) | reference/status-mapping.md |
+| What does the envelope look like, and where does the cause of a failure stand — JSON examples, time/decimal format, list ReadResult, reading back after a write? (§3) | reference/envelope-and-examples.md |
 | Do I use `jardiscore/app` and the generated `routes.php`, and how does `X-Jardis-Version` reach a facade door? (§4) | reference/http-delivery-and-routes.md |
 | How are the middleware pipeline, session and open routes, `RequireRight`, token model and the 401/403 path wired? (§4) | reference/middleware-and-session.md |
 | How do group middleware, share/unshare routes and the access backfill work when records are protected? (§4) | reference/per-record-access-and-backfill.md |
@@ -70,7 +70,7 @@ Navigation: one leaf per topic under `reference/` (§3, §4). Pick the row whose
 
 ### 5. Error handling
 
-- 4xx business/validation errors → already in the response: the typed `data` (`validation` / `notFound` / `concurrencyConflict` / `ruleViolation`, §3; `data` = `@type` plus the form's fields, a 4xx without a form is passed through unchanged; the `messageKey` the node declares with `rejects(status, key)` is set on `data` after forming, for every 4xx status — also when it is not a field of the form) — that is where the cause of a 4xx lives; `DomainResponse::getErrors()` is filled reliably only for a 500 and may be `{}` on a 4xx (route-guard 400, node 404). Serialise both, do not rethrow, and never read the reason of a 4xx from `errors` alone; `errors` stays an object (`{}` when empty).
+- 4xx business/validation errors → already in the response; the cause stands in the typed `data`, not reliably in `errors` (`reference/envelope-and-examples.md`; the forms: `generated-code-workflow-api/reference/answer-and-failure-forms.md`). Serialise both, do not rethrow; `errors` stays an object (`{}` when empty).
 - Infrastructure exceptions → let them escape to framework middleware / CLI default handler. No bespoke envelope.
 - Never `catch (\Throwable)` in the controller to build a custom error body.
 
