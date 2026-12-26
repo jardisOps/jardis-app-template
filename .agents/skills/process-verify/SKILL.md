@@ -17,7 +17,7 @@ Nobody checks their own work. This skill runs the two independent checks of an u
 Read `docs/vorhaben/<name>/PROGRESS.md`. There are two entries:
 
 - Head phase `stage`, all phases of the stage committed: run the stage verifier (section 2). `process-run-stage` calls this step.
-- Head phase `acceptance`, every stage merged: run the acceptance gate (section 5).
+- Head phase `acceptance`, every stage released: run the acceptance gate (section 5).
 
 Any other phase is not ready; go back to `process-resume`. Read `.claude/PROJECT_PROFILE.md`: its QA entry names the gates of this project.
 
@@ -55,7 +55,7 @@ The verdict is one of `GREEN` or `RED`. Read it against the files: check the nam
 
 ### 5. The acceptance gate
 
-The gate runs **once per undertaking**, after the last stage is merged, and checks the result end to end against the whole PRD. All stages green does not mean the PRD is met: the gate looks for the gaps between the parts. Its source is `../process-review-board/reviewers/acceptance-gate.md`.
+The gate runs **once per undertaking**, after the last stage is released, and checks the result end to end against the whole PRD. All stages green does not mean the PRD is met: the gate looks for the gaps between the parts. Its source is `../process-review-board/reviewers/acceptance-gate.md`.
 
 1. The main session runs the checks of `.claude/PROJECT_PROFILE.md` once for the whole undertaking, first the model checks of the profile, then the gates, and keeps the log path and the exit code. The gate does not run them itself.
 2. Start the gate in a fresh session and give it the PRD, the understanding sheet, the progress file, and the log path and exit code. Nothing else: no reasoning of implementers or verifiers.

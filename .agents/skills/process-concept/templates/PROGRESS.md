@@ -10,7 +10,7 @@
 - **Ticket:** <free text>
 - **BC:** <exactly one bounded context>
 - **Skipped:** <comma-separated: concept, prd, plan, stage, acceptance>
-- **Verdict:** <optional, free: `green E<n> <date>` or `red E<n> <date>`; written after the verifier, deleted at the merge; delete this line when unused>
+- **Verdict:** <optional, free: `green E<n> <date>` or `red E<n> <date>`; written after the verifier, deleted once the stage is released; delete this line when unused>
 
 ## Goal
 

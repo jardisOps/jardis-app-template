@@ -96,7 +96,7 @@ rolls it back — the loser has written nothing, its answer is the 409 and carri
   Case B (counter).
 
 **Initial creation of the status row.** There is no event subscription inside the system — events are
-outbound (§1 above), nothing in the generated code reacts to them. The status row in Case A is therefore
+outbound (`reference/event-transport.md`, §1), nothing in the generated code reacts to them. The status row in Case A is therefore
 created by the process that completes the triggering step ("order delivered"): as a node in the same BC,
 or across BCs through a Cross-BC call to a door of the owning BC (its `process()` or a command door at `domain` or wider). Rows for data that already exists
 come from a fixture seed / a one-off migration step.
@@ -124,7 +124,7 @@ an FK violation stays a technical 500. No driver knowledge in the generate, noth
 - Use Recipe 11 (gatekeeper) only where NO database UNIQUE index can carry the invariant (a state over several rows, a counter, a status transition).
 - Hand code never writes outside the generated persist (no own repository, no SQL): a write is an aggregate Command or a `process()` call, and its unique-key collision is the 409 `duplicate` described above.
 - Keep the DB UNIQUE index in `Schema.json` — it is the only carrier; without it nothing throws and the duplicate is stored.
-- **Concurrent losers are 409, not 500, also on a transient database conflict** (contracts ≥ v2.6.0, repository ≥ v1.6.0): a snapshot/serialization conflict or deadlock (MariaDB 1020 with `innodb_snapshot_isolation=1`, 1213, 40001, Postgres 40P01) is typed `TransientConflictException` and answers 409 `stale_write` / `stale_delete` with `violated: []` — see Recipe 11 Case B for how it reaches a process node (MariaDB/MySQL: the process bracket answers it, no node retry) and why the repeat is a client retry in a new transaction.
+- Concurrent losers of a transient database conflict (deadlock, serialization) are a stale 409, not a 500: Recipe 11, Case B.
 
 **The 409 names the violated fields (`violated`).** The `duplicate` payload carries one more key: `violated: list<string>` — the **outer** field names (FieldMap) of the unique columns that were hit, so a form can mark the field: `{"@type":"concurrencyConflict","reason":"duplicate","aggregate":"…","context":{…},"violated":["email"]}`. A root field is its plain outer name; a child field is `<kindProperty>.<field>` (e.g. `phones.number`). Columns without an outer name (FKs, the internal `id`) are omitted. `violated` is `[]` — always a JSON list, never `{}` — when the columns are unknown and on every `stale_write` / `stale_delete` answer (those name no field). The columns come from the repository package (`UniqueViolationException::getColumns()` / `getTable()`, contracts ≥ v2.5.0, repository ≥ v1.5.0; `[]` = unknown, never a partial list).
 

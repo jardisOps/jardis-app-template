@@ -41,7 +41,7 @@ The Process-Designer handler (`<Name>Handler.php`, generated under `{BC}/Process
     └── Event/                        ← event classes (hermetic)
 ```
 
-Hand code stands only at the places of `generated-code-extend` §10 — the node bodies above, Closure/Rule bodies, `{BC}/Service/` and `App/**`; there is no other place under a process.
+Hand code stands only at the places of `generated-code-extend` §10 — the node bodies above, event-handler bodies (`Event/Handler/`), Closure/Rule bodies, `{BC}/Service/` and `App/**`; there is no other place under a process.
 
 ### 2. The six routes and the reject
 

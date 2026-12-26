@@ -18,5 +18,4 @@
 | Reading | resources `catalog/{d}/{s}/{bc}`, `api/{domain}/routes`, `api/{domain}/openapi`, `code-tree`, `code-file`, `code-graph`, `interface-board`, `doors/{domain}` | contract and routes for tests and frontend; `catalog` lists every command name including child commands |
 | Studios | resource `studios/{name}`, tool `post_studio_card` | the AI posts a decision card; answering is the human's handle |
 | Human-only handles (no MCP door) | licence actions, studio create/remove/pause/answer, project create/restart, new domain, chat | ask the human |
-| Hand-code places (the corridor) | node bodies `{BC}/Process/{Name}/Command/Handler/Action/`, closure bodies `{BC}/Closure/`, Domain Services `{BC}/Service/`; `App/**` only for delivery, without domain logic | the only places for written code; a body uses Jardis artefacts only (kernel seam, packages, queries, commands, value lists). The table of places and allowed dependencies is `generated-code-extend` §10; never inside `{BC}/Model/{Agg}/` (rebuilt on every build). Reusable building blocks: `packages-find-existing` |
-
+| Hand-code places (the corridor) | the stubs of a build and `App/**` | the only places for written code, listed in `generated-code-extend/reference/ablage.md` (§10); never inside `{BC}/Model/{Agg}/`. Reusable building blocks: `packages-find-existing` |

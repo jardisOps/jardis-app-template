@@ -24,5 +24,29 @@ Door: MCP `save_queries`, `validate_queries`, `preview_queries`, `probe_query`, 
 {"version": 1, "queries": {"ProductsBySearchTerm": {"root": "product", "limit": 50, "parameters": [{"name": "term", "type": "string"}], "where": {"all": [{"field": "product.label", "op": "like", "match": "contains", "value": {"param": "term"}}]}}}}
 ```
 
-**2.4a Door stances (`Doors.json`).** Door: MCP tool `save_doors`, resources `jardis://doors/{domain}/{subdomain}/{bc}` and `jardis://doors/{domain}`; UI door table in the API row of the BC page. BC-wide `Doors.json`, one row per door, written by the builder, changed by the human or by the AI through `save_doors`. Stance of a row: `closed` (own BC only) · `domain` (facades of the other BCs of the domain; no route, no right) · `outside` (route, OpenAPI path, right; session + right) · `open` (no login, no right; process rows only — anything else is V-DOOR-0). Rows: one block per aggregate (read ways `{agg}ById`/`{agg}ByIds`, with a public unique key only `{agg}By{Key}`/`{agg}By{Key}s`; base list `{agg}List`; declared queries of the root entity; commands by class name, `Create{Agg}` …) and the block `process`; the row is named like the facade method. Defaults without a row: read ways and base list `outside`, declared query `closed`, command `closed`, process `outside`. A row that names no door is the warning V-DOOR-1 (remove it with `save_doors` `remove`); the build never deletes a row.
+**2.4a Door stances (`Doors.json`).** Who may reach a door is ONE switch per door, the **stance**, a row in the BC-wide `Doors.json`. The builder adds missing rows and never deletes one; the human or the AI changes them: MCP tool `save_doors` (input: `design-headless-mcp/reference/workflow-doors-and-project-settings.md`), UI door table in the API row of the BC page.
 
+| Stance | Who reaches the door |
+|---|---|
+| `closed` | only the own BC |
+| `domain` | also the facades of the other BCs of the domain; no route, no right |
+| `outside` | also route, OpenAPI path and right (session + right) |
+| `open` | no login, no right; **process rows only**, anything else is V-DOOR-0. The route is registered `$routes->anonymous()->{verb}(…)`, without `security` in the OpenAPI. An open process reaches no tenant-marked aggregate (`V-ROUTE-OPEN-TENANT`). In an app without login `open` and `outside` coincide; a stored `open` row reads as `outside` with the hint `V-DOOR-3` |
+
+| Block | Row, named like the facade method | Default without a row |
+|---|---|---|
+| one per aggregate | read ways `{agg}ById`/`{agg}ByIds`, with a public unique key only `{agg}By{Key}`/`{agg}By{Key}s` | `outside` |
+| | base list `{agg}List` | `outside` |
+| | declared query of the root entity (a query on a child entity has no row and is always `closed`) | `closed` |
+| | command by class name: `Create{Agg}`, `Update{Agg}`, child commands | `closed` |
+| | access rows, only on a protected root table (below) | `outside` |
+| `process` | the process | `outside` |
+
+A command at `domain` or wider is the facade door `{BC}::{command}({Cmd}DTO)` (`create{Agg}()` for the Create row); `Create{Agg}` at `outside` also gets `POST /{bc}/{agg-plural}`. A command below two `erm: many` crossings has no derivable route and cannot stand at `outside` (V-DOOR-2). Guards (`bindings.{cmd}.chain`) apply in every stance. A row that names no door is the warning V-DOOR-1.
+
+**2.4b Access rows: sharing a record.** The aggregate that holds the living access number of a protected root table (not an inheriting, released or unprotected one; `design-model-capabilities/reference/aggregate-access.md`) has exactly three more rows: `Share{Agg}`, `Unshare{Agg}` and the information door `{agg}Shares`.
+
+- From `domain` the BC facade has `share{Agg}()`, `unshare{Agg}()` and `{agg}Shares()`; a process node of the own BC calls `Share{Agg}`. `closed` = no door at all.
+- From `outside` also the routes `POST /{bc}/{root}/{key}/share{Agg}` and `…/unshare{Agg}` (body `groups` ints and/or `person`, `level` one of `view|edit|all` at share only) and `GET …/{key}/{agg}Shares` (items `[{group, level}]`), each with its own right (`{bc}.{agg}:share{Agg}`, …).
+- The caller needs level `all` on the record: 403 `forbidden` below it, 404 without sight. The last entry with `all` cannot be taken away or lowered (422 `RuleViolation`, table unchanged).
+- Responsibility ("assign") is modelled as a process that calls `Share{Agg}`; there is no assign door.
