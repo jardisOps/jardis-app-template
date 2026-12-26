@@ -37,7 +37,7 @@ Each line is a thing you never do in a body, because a station does it. Every ge
 4. **Shape the answer** — never build an envelope, projection or failure form; the end node's `gives` with `@outcome` is the answer, the packages cut it.
 5. **Transaction** — never open, commit or roll back; the runner owns it and an end status of 400 or above rolls back; a body ends a run with `reject(4xx)` using a declared status.
 6. **Tenant / user** — never read the token or resolve them; the door fills the typed input fields and the query filters on the tenant marker itself; a query parameter on a marker column is `V-TENANT-5`. With per-record access the groups of the session come from middleware behind `session` (only then), never from the token in hand code.
-7. **Read a foreign BC** (of the own domain) — never directly; `read()` reaches the own BC only (`LogicException` otherwise), a foreign BC is used through its doors at `domain` or wider from a Domain Service.
+7. **Read a foreign BC** (of the own domain) — never from a node body or Closure; `read()` reaches the own BC only (`LogicException` otherwise). A foreign BC is used through its doors at `domain` or wider: for a process node from a Domain Service, in an event-handler body directly.
 8. **Publish events** — never dispatch; the handler collects them and the caller publishes after the commit.
 
 ## Order of means
@@ -50,14 +50,14 @@ Reach for the means in this order and stop at the first that carries the need:
 4. **Closure** — a Rule body is the judgement, a Value body the computation; a Set has no body.
 5. **Node body** — only the business logic of the description of that one node.
 
-At a stub the node is the task; process flow and phases are no gap there. A missing access to what exists is closed in the model, only when missing: `reads` on the node, a new query only if none fits, never a query class by hand, then build — with the reject it forces (no record = empty data, the 404 is the node's). A judgement the node description asks for stays in the body; that a Closure could carry it you report, never move it (moving business logic is modelling).
+At a stub the node is the task; process flow and phases are no gap there. At a stub the model is never changed: a missing access to what exists means stop at that stub, leave the Not-implemented marker, build nothing around it, and tell the modeller what is missing at which node. The modeller closes it in the model, only when missing: `reads` on the node, a new query only if none fits, never a query class by hand, then build — with the reject it forces (no record = empty data, the 404 is the node's). A judgement the node description asks for stays in the body; that a Closure could carry it you report, never move it (moving business logic is modelling).
 
 ## Two questions
 
 Ask both before every node, before saving the process.
 
 1. **Does a station already do it?** If the route guard, the process door, a query or the command capsule covers it, there is no node (compare the reliance list).
-2. **Can the model say it?** If a means higher in the order carries it, use that; if none does, extend the model and rebuild; if nothing remains, stop and tell the human what is missing, and build no node around the gap outside the hand-code places of the table (`generated-code-extend`, section 10). When you work on Jardis itself, the gap is additionally closed in the package or the generator.
+2. **Can the model say it?** If a means higher in the order carries it, use that; if none does, the modeller extends the model and rebuilds (at a stub you report it); if nothing remains, stop and tell the human what is missing, and build no node around the gap outside the hand-code places of the table (`generated-code-extend`, section 10). When you work on Jardis itself, the gap is additionally closed in the package or the generator.
 
 ## Signs of a superfluous node
 
@@ -65,16 +65,16 @@ Ask both before every node, before saving the process.
 2. It filters, sorts or cuts what a query can: parameter, `in`, optional parameter, join.
 3. It computes what a Rule or a Closure would be (a judgement on data, a derived value).
 4. It copies the body of another node; the answer is a Closure, a Domain Service or a sub-process.
-5. It reads without declaration: a body calls `read()` (or `context()` on a read handler) but the model lists no matching `reads` — declare the read in the model or drop it. The build reports it as `V-PROC-READ-UNDECLARED`.
+5. It reads without declaration: a body calls `read()` (or `context()` on a read handler) but the model lists no matching `reads` — the modeller declares the read in the model, or the body drops it; at a stub you drop it or report it. The build reports it as `V-PROC-READ-UNDECLARED`.
 
 ## Findings that point here
 
-A hint that names this skill answers a finding of the model check or of the build; the table names the section. Both rules are warnings. A warning of these rules does not stop the build: the code is written, and the warning says nothing about a later Builder version. Read its `hint` and act on it; the goal after a build is 0 warnings and suggestions.
+A hint that names this skill answers a finding of the model check or of the build; the table names the section. Both rules are warnings. A warning of these rules does not stop the build: the code is written, and the warning says nothing about a later Builder version. Read its `hint` and act on it; a hint that asks for a model change is the modeller's step, at a stub you change the body or report it; the goal after a build is 0 warnings and suggestions.
 
 | Finding (`ruleId`) | Where it fires | What it means | What to do |
 |---|---|---|---|
 | `V-PROC-DUPCHECK` | validate, save, build of a process; one finding per hand node with `rejects` 400 | The node checks the content of an input field itself. `subject.fields` names the fields Jardis already checks (the check is a duplicate); empty means the check has the wrong form (presence is 400 `missing` at the door, a condition is a Rule answering 422). | Drop the check; declare the field as a command field (`accepts:`) or state the condition as a Rule. Section "Signs of a superfluous node", sign 1. |
-| `V-PROC-READ-UNDECLARED` | build, after the bodies are merged; node, Closure and Service bodies | A body reads a query of its own bounded context that the model does not declare (`subject.query`), or reads a handler of another bounded context. A read held in a variable and a declared `reads` entry the body never reads are suggestions. | Declare the read (`reads: [{query}]` at the node or at the `Closures.json` entry; the read base `{agg}ById`, `{agg}ByIds`, `{agg}By{Key}`, `{agg}By{Key}s` is declarable too) or drop it. A foreign bounded context is reached through a sub-process, a cross-BC call or the doors of that context. Section "Signs of a superfluous node", sign 5. |
+| `V-PROC-READ-UNDECLARED` | build, after the bodies are merged; node, Closure and Service bodies | A body reads a query of its own bounded context that the model does not declare (`subject.query`), or reads a handler of another bounded context. A read held in a variable and a declared `reads` entry the body never reads are suggestions. | The modeller declares the read (`reads: [{query}]` at the node or at the `Closures.json` entry; the read base `{agg}ById`, `{agg}ByIds`, `{agg}By{Key}`, `{agg}By{Key}s` is declarable too), or the body drops it; at a stub you drop it or report it. A foreign bounded context is reached through a sub-process, a cross-BC call or the doors of that context. Section "Signs of a superfluous node", sign 5. |
 
 Every finding has the keys `ruleId`, `severity`, `process`, `nodeId`, `file`, `subject`, `message` and `hint`; a finding of the definition check or of a generator self-check leaves `process`, `nodeId` or `file` empty because it is not bound to a node. `severity` is `blocker`, `warning` or `suggestion`. Which refusal carries every blocker of a run: `design-headless-mcp`.
 

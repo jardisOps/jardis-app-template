@@ -40,12 +40,13 @@ Clarify one point at a time. Before the first question, read `.claude/PROJECT_PR
 
 1. Ask one question. Ask the next only when the current one is answered unambiguously.
 2. Accept no silent assumption. Where the human has not said it, ask; where the project can answer, read it first (code, knowledge pool, `process-check-existing` for what the environment already does).
-3. Cover at least: the goal in one sentence, who uses the result and how, what it must not do, the error and empty cases, what is explicitly out of scope.
+3. Cover at least: the goal in one sentence, who uses the result and how, what it must not do, the error and empty cases, what is explicitly out of scope. In a Jardis project also settle, per `design-domain-cut`: the bounded context that owns the change and why, data and aggregate touched, rules that must hold at once, neighbours and external systems, doors that open.
 4. Record every settled point in the concept artefact, not in a chat summary.
-5. In a Jardis project the capability table of `design-model-capabilities` (model element, Jardis capability, used or deliberately not used with reason) is a mandatory part of the concept: read that skill before the first question, and offer interview options only from capabilities it names.
+5. In a Jardis project the capability table of `design-model-capabilities` (model element, BC · aggregate, Jardis capability with tool and setting, used or deliberately not used with reason) is a mandatory part of the concept: read `design-domain-cut` first (whose task is it?), then `design-model-capabilities` (which setting carries it?), both before the first question, and offer interview options only from capabilities the latter names.
+6. An undertaking has exactly one bounded context. When the ticket or the wish also touches others, keep this one to its own context and propose to the human one undertaking of its own per further context, each with the same ticket. Never widen this one, and start none of them yourself.
 
 <!-- rule:decide-yourself-no-gate-waiver -->
-A human's "decide open points yourself" or "proceed autonomously" waives no gate. A question the human left open and the project cannot answer (code, knowledge pool, target artefact) is never settled by the main session, neither in the concept, nor in the PRD, nor by ruling a board finding on it as resolved. It goes to the open-question gate (`open-question-gate`, see `process-run-stage`); what the gate cannot decide stays in the progress head as `STOPP: <YYYY-MM-DD> · <question>` and is put to the human at the next approval.
+A human's "decide open points yourself" or "proceed autonomously" waives no gate. A general permission to go on alone does not cover the questions the gate never delegates. A question the human left open and the project cannot answer (code, knowledge pool, target artefact) is never settled by the main session, neither in the concept, nor in the PRD, nor by ruling a board finding on it as resolved. It goes to the open-question gate (`open-question-gate`, see `process-run-stage`); what the gate cannot decide stays in the progress head as `STOPP: <YYYY-MM-DD> · <question>` and is put to the human at the next approval.
 
 ### 5. Concept artefact
 
@@ -65,10 +66,11 @@ The sheet has exactly these headings in this order, each kept even when empty:
 - `## Problem`: what is wrong or missing.
 - `## Goal`: what must be true at the end.
 - `## Acceptance criteria`: a numbered list (`1.`, `2.`, ...), each criterion observable.
+- `## Tasks`: the technical tasks the undertaking is divided into, in the order in which they are built. A numbered list from 1, one line `<n>. <Title>` per task, one to about ten. The titles are in the language of the conversation and understandable without the code; the heading stays `## Tasks`. The human accepts the tasks with the sheet, and the plan works out exactly these (`process-write-plan`).
 - `## Affected`: one line per thing, `` - <Kind> `<Name>` ``; the kind is one word for the sort of thing, for example `Aggregate`, `Process`, `Module`.
 - `## Documents`: one line per document, a Markdown link with a path relative to the undertaking folder.
 
-For a bug, two sections follow `## Goal`: `## Reproduced` and `## Cause`.
+For a bug, two sections follow `## Goal`: `## Reproduced` and `## Cause`. `## Cause` also answers whether the faulty place should have this job at all; if another bounded context, aggregate, package or the database already owns it, the code is removed instead of repaired.
 
 ### 6. Approval
 

@@ -10,7 +10,7 @@ next: []
 
 ## Positioning
 
-Jardis treats DDD as **vocabulary**, not orthodoxy. It sits **closer to Functional DDD (Wlaschin) than to Rich Domain Model (Evans)**: entities and value objects hold data, behaviour lives in Actions, Commands, Queries, Domain Services — never as methods on entities. Invariants are enforced by the pipeline, not by entity guards. This is **why** the five pillars below take the shape they do — particularly Data-Behavior Separation (§1.4) and Composition over Inheritance (§1.3). Implementation skills (`generated-code-extend`, `generated-code-wire-transport`; Jardis projects only) extend this stance into the Designer-generated layer.
+Every Jardis solution is Domain-Driven Design. Its **boundaries are binding**: a bounded context owns its language and data and talks to others only through APIs and announced events, an aggregate protects its invariants (Jardis projects: `design-domain-cut`). Free is only the tactical style; it sits **closer to Functional DDD (Wlaschin) than to Rich Domain Model (Evans)**: entities and value objects hold data, behaviour lives in Actions, Commands, Queries, Domain Services — never as methods on entities. Invariants are enforced by the pipeline, not by entity guards. This is **why** the five pillars below take the shape they do — particularly Data-Behavior Separation (§1.4) and Composition over Inheritance (§1.3). Implementation skills (`generated-code-extend`, `generated-code-wire-transport`; Jardis projects only) extend this stance into the Designer-generated layer.
 
 ## Scope
 

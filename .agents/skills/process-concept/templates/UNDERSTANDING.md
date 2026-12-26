@@ -21,6 +21,12 @@ One line: what must be true at the end.
 <!-- A line changed after the approval ends with "(Addendum)" and says what changes and what is to be redone, for example:
 2. The export lists the net amount. (Addendum) Was the gross amount; redo the export query and its test. -->
 
+## Tasks
+
+1. <Title>
+
+<!-- The technical tasks in the order in which they are built, one line each, one to about ten. The plan works out exactly these. -->
+
 ## Affected
 
 - <Kind> `<Name>`
