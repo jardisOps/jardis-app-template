@@ -55,6 +55,7 @@ final class DbImportInstalledPackagesTest extends TestCase
         $tables = $statement->fetchAll(PDO::FETCH_COLUMN);
         self::assertContains('acl_entries', $tables);
         self::assertContains('auth_tokens', $tables);
+        self::assertContains('auth_attempts', $tables);
 
         $indexes = $pdo->query("SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='acl_entries'");
         self::assertNotFalse($indexes);

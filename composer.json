@@ -15,7 +15,7 @@
         "jardiscore/app": "^3.8",
         "jardiscore/kernel": "^2.10",
         "jardissupport/acl": "^1.2.1",
-        "jardissupport/auth": "^2.0.2",
+        "jardissupport/auth": "^2.1",
         "jardissupport/classversion": "^1.0.7",
         "jardissupport/contracts": "^2.23",
         "jardissupport/data": "^1.7.1",
