@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b96fbe2661f660e01e21ec3515edd85e",
+    "content-hash": "b307ff30fadec3be8b309bd0d1c2b263",
     "packages": [
         {
             "name": "jardisadapter/cache",
@@ -596,16 +596,16 @@
         },
         {
             "name": "jardissupport/auth",
-            "version": "v2.0.2",
+            "version": "v2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jardisSupport/auth.git",
-                "reference": "2d0ac308b7a855ceb623affff8006bd8e7d080d0"
+                "reference": "cd12de129b264b9efcfe1fff893ddcd9442d20ea"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisSupport/auth/zipball/2d0ac308b7a855ceb623affff8006bd8e7d080d0",
-                "reference": "2d0ac308b7a855ceb623affff8006bd8e7d080d0",
+                "url": "https://api.github.com/repos/jardisSupport/auth/zipball/cd12de129b264b9efcfe1fff893ddcd9442d20ea",
+                "reference": "cd12de129b264b9efcfe1fff893ddcd9442d20ea",
                 "shasum": ""
             },
             "require": {
@@ -657,9 +657,9 @@
                 "docs": "https://docs.jardis.io/en/support/auth",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisSupport/auth/issues",
-                "source": "https://github.com/jardisSupport/auth/tree/v2.0.2"
+                "source": "https://github.com/jardisSupport/auth/tree/v2.1.0"
             },
-            "time": "2026-11-26T20:04:28+00:00"
+            "time": "2026-12-27T22:02:24+00:00"
         },
         {
             "name": "jardissupport/classversion",

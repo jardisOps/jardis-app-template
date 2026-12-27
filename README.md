@@ -435,7 +435,7 @@ all from Jardis packages (nothing is built here):
 make db-import SCHEMA=vendor/jardissupport/auth/resources/sql/mysql.sql
 ```
 
-The DDL is `CREATE … IF NOT EXISTS` (default table `auth_tokens`), so a second
+The DDL is `CREATE … IF NOT EXISTS` (default tables `auth_tokens` and `auth_attempts`), so a second
 run changes nothing. Only the SHA-256 hash of a token is stored.
 
 **2. Switch the pipeline on in the project setting `middleware`** (MCP
