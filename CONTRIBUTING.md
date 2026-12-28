@@ -39,7 +39,7 @@ Deliberate deviations, each with its reason:
 | `stack.mk` rewritten | The original called `bin/provision`. `orchestration` copied it unchecked and has carried dead targets since. |
 | no Xdebug port mapping | Xdebug connects outward to the IDE, it does not listen in the container. |
 | several services instead of one | Core: request (fpm), web (nginx), tooling (cli); plus opt-in profiles (see `.claude/CLAUDE.md`). |
-| `qa-stack.mk`: one help text | `integration-test` named `tests/fixtures/<provider>/` -- not present here. Noted in the module header. Otherwise byte-identical. |
+| `qa-stack.mk`: `make qa`, `FILTER=`, a run without a test fails, one help text | One command for all checks, which Jardis calls too; single tests while building; an empty run proves nothing. `integration-test` named `tests/fixtures/<provider>/` -- not present here. Noted in the module header. Otherwise byte-identical. |
 | `secret.mk` taken from `jardissupport/secret` | Messages in English (repo rule); the PHP call via `docker compose run --rm --no-deps phpcli` already matches the form used here. Otherwise byte-identical, KEY_FILE default `support/secret.key`. |
 | `pre-commit-hook.sh`: secret guardrail call | Because `.env.example` is versioned, `support/check-env-secrets.sh` checks staged env lines for real secrets (token formats, long plaintext values for `*_PASSWORD/_SECRET/_TOKEN/_KEY`), for `secret(...)` on a compose-read key (compose cannot decrypt) and for overlay files next to `.env`. Way out: `secret(...)` on a kernel-only key, process environment, or `JARDIS_ALLOW_ENV_SECRET=1`. CI runs the same check (`--tree`). Otherwise byte-identical. |
 

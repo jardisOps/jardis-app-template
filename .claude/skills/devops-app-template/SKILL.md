@@ -133,8 +133,12 @@ compose consumes (it cannot decrypt), and it rejects overlay files.
 `make shell` · `make install` · `make composer-require PACKAGE=vendor/name
 [VERSION=constraint]` (one-off container run, works stack-down, composer's
 exit code passes through — how the Builder adds a missing
-`jardisadapter/*` package to the project) · QA: `make phpunit` / `phpstan`
-(level 8) / `phpcs` (PSR-12) — the same gates run in CI plus the smoke job;
+`jardisadapter/*` package to the project) · QA: `make qa` runs
+all checks (`phpcs`, `phpstan`, `phpunit`, and `integration-test` if there are
+integration tests, which need `make start`); singly: `make phpunit` / `phpstan`
+(level 8) / `phpcs` (PSR-12) / `integration-test`. `phpunit` and
+`integration-test` take `FILTER=<pattern>` and fail when no test ran.
+CI runs `phpcs`, `phpstan` and `phpunit` plus the smoke job;
 the pre-commit and pre-push hooks are written by `make install-hooks`.
 Deployment is deliberately NOT in the template (K3s is its own undertaking;
 the deploy base image `headgent/phpweb` exists).

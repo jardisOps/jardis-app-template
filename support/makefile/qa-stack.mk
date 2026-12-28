@@ -1,10 +1,42 @@
 # Otherwise identical to the module in devops/provisioning and
-# devops/orchestration. One deviation: the integration-test help text named
-# tests/fixtures/<provider>/, which does not exist here — and a template
-# passes every wrong line on to the projects derived from it.
+# devops/orchestration. Deviations:
+# - the integration-test help text named tests/fixtures/<provider>/, which does
+#   not exist here — and a template passes every wrong line on to the projects
+#   derived from it. It names `make start`, which brings up the services this
+#   project selects in COMPOSE_PROFILES; start-full always adds MariaDB.
+# - `make qa` runs all checks in one go.
+# - phpunit and integration-test take FILTER=, and a run without a single test
+#   fails (--fail-on-empty-test-suite covers a filter without a match, too).
+#
+# FILTER is a command-line variable, so make exports it to the recipe shell; the
+# recipe only ever reads it as a quoted shell variable, never splices the make
+# expansion into the command line.
 <---qa tools----->: ## -----------------------------------------------------------------------
-phpunit: ## Run unit tests
-	$(DOCKER_COMPOSE) run --rm phpcli vendor/bin/phpunit --bootstrap ./tests/bootstrap.php /app/tests/Unit
+# Every step is its own recipe line, so make stops at the first failure. FILTER
+# is emptied on purpose: a filtered run must never pass as the whole QA. The
+# stack counts as up when every service of the active profiles runs. The shell
+# block checks its exit codes itself: GNU make 3.81 (macOS) ignores .SHELLFLAGS.
+qa: ## Run all checks (phpcs, phpstan, phpunit, and integration-test if there are any, which needs make start)
+	@$(MAKE) --no-print-directory phpcs
+	@$(MAKE) --no-print-directory phpstan
+	@$(MAKE) --no-print-directory phpunit FILTER=
+	@if [ -z "$$(find tests/Integration -name '*Test.php')" ]; then \
+		echo "No integration tests in tests/Integration, integration-test skipped."; \
+		exit 0; \
+	fi; \
+	needed="$$($(DOCKER_COMPOSE) config --services)" || exit 1; \
+	running="$$($(DOCKER_COMPOSE) ps --services --status running)" || exit 1; \
+	for service in $$needed; do \
+		if ! grep -qx "$$service" <<< "$$running"; then \
+			echo "The integration tests need the running stack, but the service $$service is down. Start it with: make start" >&2; \
+			exit 1; \
+		fi; \
+	done; \
+	$(MAKE) --no-print-directory integration-test FILTER=
+.PHONY: qa
+
+phpunit: ## Run unit tests (FILTER=<pattern> runs only the matching ones)
+	$(DOCKER_COMPOSE) run --rm phpcli vendor/bin/phpunit --bootstrap ./tests/bootstrap.php /app/tests/Unit --fail-on-empty-test-suite $${FILTER:+--filter="$$FILTER"}
 .PHONY: phpunit
 
 phpunit-reports: ## Run unit tests with reports
@@ -19,8 +51,8 @@ phpunit-coverage-html: ## Run unit tests with HTML coverage
 	$(DOCKER_COMPOSE) run --rm -e PCOV_ENABLED=1 phpcli vendor/bin/phpunit --bootstrap ./tests/bootstrap.php /app/tests/Unit --coverage-html tests/reports/coverage-html
 .PHONY: phpunit-coverage-html
 
-integration-test: ## Run integration tests (requires a running stack, see make start-full)
-	$(DOCKER_COMPOSE) run --rm phpcli vendor/bin/phpunit --bootstrap ./tests/bootstrap.php /app/tests/Integration
+integration-test: ## Run integration tests (requires a running stack, see make start; FILTER=<pattern> runs only the matching ones)
+	$(DOCKER_COMPOSE) run --rm phpcli vendor/bin/phpunit --bootstrap ./tests/bootstrap.php /app/tests/Integration --fail-on-empty-test-suite $${FILTER:+--filter="$$FILTER"}
 .PHONY: integration-test
 
 # No path argument here — it would override the paths from phpstan.neon,

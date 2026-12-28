@@ -659,11 +659,19 @@ none of them until Jardis has been started in it once.
 ## Quality
 
 ```sh
-make phpunit     # tests
+make qa          # all checks: phpcs, phpstan, phpunit, integration-test
+make phpunit     # unit tests
+make phpunit FILTER=DbResetTest   # only the matching tests
+make integration-test             # needs `make start`; takes FILTER= too
 make phpstan     # level 8
 make phpcs       # PSR-12 + strict types
 make phpcbf      # fix what phpcs can repair automatically
 ```
+
+`make qa` stops at the first failure. It runs the integration tests only if
+`tests/Integration` contains a `*Test.php`, and then needs the running stack
+(`make start`). `make phpunit` and `make integration-test` fail when no test
+ran, also when `FILTER` matches nothing.
 
 The pre-commit hook runs `phpcs` on the staged `*.php` files and `phpstan` over
 the whole `phpstan.neon` scope; either failing blocks the commit. Run
@@ -671,7 +679,7 @@ the whole `phpstan.neon` scope; either failing blocks the commit. Run
 are summarised in `AGENTS.md`; `phpcs.xml` is authoritative. `ext-bcmath` is
 required for decimal values.
 
-The same three gates run as GitHub Actions on every PR
+`phpcs`, `phpstan` and `phpunit` also run as GitHub Actions on every PR
 (`.github/workflows/ci.yml`, house-line copy of the package repos' CI).
 No secret is required: the Docker Hub login step only runs when a
 `DOCKER_PAT` secret is configured. A fourth, template-specific `smoke` job
