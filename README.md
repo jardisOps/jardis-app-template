@@ -238,6 +238,7 @@ What to know when you run it:
 | `src/App/BuildHttpApp.php` | builds the application once (kernel, versions, middleware, route mount, session revocation) — shared by `public/index.php` and `bin/console system` |
 | `bin/console` | CLI entry point for workers, cron, one-off commands; `system` runs one door call as the system user, `events:consume` is the event worker |
 | `src/` | the Builder's OutputDir. `src/App/bootstrap.php` and one folder per domain |
+| `docs/knowledge/` | why something was decided in this project: `INDEX.md`, then one page per bounded context; every topic adds its decision and reason |
 | `support/` | build tooling: compose file, Makefile modules, nginx template |
 | `.env.example` | the delivered original — versioned, trivial defaults |
 | `.env` | **the** configuration: stack, nginx and application, one block each. Yours, gitignored, created from `.env.example` by `make` |
@@ -307,8 +308,7 @@ which always wins over the file.
 
 ## Ownership
 
-The project-root/`.env`/`src` layout is a Jardis-wide convention (see
-the `projekt-layout-konvention` entry in the Jardis knowledge base) — this
+The project-root/`.env`/`src` layout is a Jardis-wide convention — this
 template's part of it is which paths Jardis writes once and which stay
 yours from the start:
 

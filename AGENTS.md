@@ -6,6 +6,9 @@ this project: skills in `.claude/skills/` and `.agents/skills/`, reviewers in
 `.claude/rules/` on their own (Codex, Gemini) first read `.claude/rules/jardis/*.md` and the
 skill `start-orientation` (`.agents/skills/start-orientation/SKILL.md`).
 
+Why something was decided in this project stands in `docs/knowledge/`: read `docs/knowledge/INDEX.md`
+before a decision, and record each new one there with its reason.
+
 ## Code style
 
 `phpcs.xml` is authoritative; this section only summarises it.
