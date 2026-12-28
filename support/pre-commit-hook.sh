@@ -30,8 +30,8 @@ if [[ $user =~ [.,:'!@#$%^&*()_+'] ]]; then
     exit 1;
 fi
 
-# Guardrail: no real secrets in the versioned env files (template deviation
-# from the house-line hook — .env is committed here, see .claude/CLAUDE.md).
+# Guardrail: no real secrets in the versioned env file .env.example (template
+# deviation from the house-line hook).
 bash ./support/check-env-secrets.sh --staged || exit 1
 
 if [[ -n "$files" ]]; then

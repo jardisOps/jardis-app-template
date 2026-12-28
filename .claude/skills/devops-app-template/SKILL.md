@@ -135,7 +135,6 @@ compose consumes (it cannot decrypt), and it rejects overlay files.
 exit code passes through — how the Builder adds a missing
 `jardisadapter/*` package to the project) · QA: `make phpunit` / `phpstan`
 (level 8) / `phpcs` (PSR-12) — the same gates run in CI plus the smoke job;
-gitflow pre-commit/pre-push hooks are wired via `make` (dev-skills
-`do-git-*` flow).
+the pre-commit and pre-push hooks are written by `make install-hooks`.
 Deployment is deliberately NOT in the template (K3s is its own undertaking;
 the deploy base image `headgent/phpweb` exists).

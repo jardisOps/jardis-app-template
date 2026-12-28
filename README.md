@@ -648,25 +648,13 @@ know. They come from the Builder, not from this project — nothing to configure
 
 ## Skills for AI assistance
 
-`jardis/dev-skills` is a Composer plugin in `require-dev`. On every
-`composer install` it scans `vendor/jardis*/` and installs the matching skills
-into `.claude/skills/`, plus an aggregated `AGENTS.md`. The installed skills
-are deliberately **not** tracked — they come from `vendor/` and would produce
-phantom diffs on every update.
+Jardis brings the skills, reviewers and rules for AI agents. Every start of
+`jardis ui` or `jardis mcp` places them in the project, together with the skills
+of the installed Jardis packages: `.claude/skills/`, `.agents/skills/`,
+`.claude/agents/jardis/` and `.claude/rules/jardis/`.
 
-`composer.json` sets `agents-md` to `aggregate` explicitly. Without the key the
-plugin would apply its `none` default to this project (root package names
-`jardis*`, here `jardisops/jardis-app-template`) and empty the managed block of
-`AGENTS.md`. The plugin also creates `.agents/` and `.claude/agents/`; they are
-meant to be committed, so they are not in `.gitignore`. Agent files for the
-other tools (`.codex/`, `.cursor/`, `.gemini/`, `.github/agents/`) are written
-only for the hosts listed under `hosts` in `extra."jardis/dev-skills"`; this
-template sets no `hosts` key, so the default `claude` applies and a project
-adds the tools it actually uses.
-
-After every install or require of a Jardis package (adapters too, for example
-after `set_stack_selection`), `AGENTS.md` and `.agents/skills/<package>/` change;
-commit them together with `composer.lock` (see the `jardis/dev-skills` README).
+They do not belong in Git; each delivered folder ignores itself. A clone has
+none of them until Jardis has been started in it once.
 
 ## Quality
 
@@ -680,8 +668,8 @@ make phpcbf      # fix what phpcs can repair automatically
 The pre-commit hook runs `phpcs` on the staged `*.php` files and `phpstan` over
 the whole `phpstan.neon` scope; either failing blocks the commit. Run
 `make phpcbf` before committing. The style rules a generated project is held to
-are summarised in `AGENTS.md` (below the managed block); `phpcs.xml` is
-authoritative. `ext-bcmath` is required for decimal values.
+are summarised in `AGENTS.md`; `phpcs.xml` is authoritative. `ext-bcmath` is
+required for decimal values.
 
 The same three gates run as GitHub Actions on every PR
 (`.github/workflows/ci.yml`, house-line copy of the package repos' CI).

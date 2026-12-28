@@ -29,7 +29,7 @@ each reads only the keys it knows:
 - **docker compose** interpolates `${...}` in `support/docker-compose.yml` and
   passes each service exactly its keys via `environment:`. Never
   `env_file: ../.env` on a service (nginx would receive the DB passwords).
-- **make** does `include .env`; the rule `.env: .env.example` creates it.
+- **make** does `include .env`; the rule `.env:` copies it from `.env.example` when it is missing.
 - **The kernel** runs `DotEnv::loadPrivate(<projectRoot>)` inside the
   container. The process environment always wins (12-factor III).
 
