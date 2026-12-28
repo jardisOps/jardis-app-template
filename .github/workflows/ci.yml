@@ -2,8 +2,8 @@
 # each with a reason: no "cp .env.example .env" step — the Makefile creates
 # .env from .env.example on its own (a missing include is remade); paths
 # include support/ and .env.example (the template's own surface); "make
-# phpunit" instead of phpunit-coverage (the
-# delivered test suite is intentionally empty — coverage of nothing is noise).
+# phpunit" instead of phpunit-coverage (the CI checks results, not coverage;
+# a run without a single test fails).
 # Docker Hub login only runs when the DOCKER_PAT secret exists, so a freshly
 # derived project passes CI before configuring any secret. The smoke job is
 # template-specific: it guards the core promise that the delivery state runs
