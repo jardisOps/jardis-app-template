@@ -164,6 +164,9 @@ jobs:
       - name: Install dependencies
         run: make install
 
+      - name: Check that make gave .env a key
+        run: grep -qE '^AUTH_TOKEN_KEY=.{44}$' .env
+
       - name: db-import smoke
         run: |
           # Without the stack: SQLite default, one-off phpcli containers.

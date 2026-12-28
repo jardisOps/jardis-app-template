@@ -28,7 +28,10 @@ make stop
 
 The first `make` call creates `.env` from the versioned `.env.example` — the
 Makefile remakes the missing include and restarts itself, so there is no
-bootstrap step to forget. `.env` is yours from then on; it is gitignored.
+bootstrap step to forget. The copy gets one value of its own: a fresh random
+`AUTH_TOKEN_KEY` (needs `openssl` on the host), the key that signs the access
+tokens. `.env` is yours from then on; it is gitignored. In production, set
+`AUTH_TOKEN_KEY` to a fixed value; several instances need the same one.
 
 If port 8080 is taken, change `HTTP_PORT` in `.env`. There is no second file
 to look in: **one file, no overlays** — no `.env.local`, no `.env.{APP_ENV}`.

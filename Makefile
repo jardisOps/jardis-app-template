@@ -16,10 +16,17 @@ DOCKER_COMPOSE := docker compose
 # exactly once, when the file is missing. With the prerequisite, every pull
 # that touches .env.example would silently overwrite the developer's live
 # configuration (measured). New keys from an update are merged by hand.
+#
+# The copy differs from the original in one line: AUTH_TOKEN_KEY gets a fresh
+# random key, because the generated session middleware refuses to run without
+# one. The recipe is silent (`@`), so the key never reaches a log, and it
+# writes last, so a failing step (no openssl) leaves no `.env` behind.
 include .env
 
 .env:
-	cp .env.example $@
+	@key=$$(openssl rand -base64 32) && \
+		env=$$(sed "s|^AUTH_TOKEN_KEY=$$|AUTH_TOKEN_KEY=$$key|" .env.example) && \
+		printf '%s\n' "$$env" > $@
 
 include support/makefile/stack.mk
 include support/makefile/composer.mk
