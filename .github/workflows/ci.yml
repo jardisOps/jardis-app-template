@@ -17,6 +17,7 @@ on:
     paths:
       - 'src/**'
       - 'public/**'
+      - 'frontend/**'
       - 'tests/**'
       - 'composer.json'
       - 'composer.lock'
@@ -32,6 +33,7 @@ on:
     paths:
       - 'src/**'
       - 'public/**'
+      - 'frontend/**'
       - 'tests/**'
       - 'composer.json'
       - 'composer.lock'
@@ -146,6 +148,17 @@ jobs:
           DOCKER_CONFIG: /tmp/.docker
         run: docker logout
 
+  # No setup step: the runner image brings Node and npm. A project that needs a
+  # certain version adds actions/setup-node before the check.
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the frontend
+        run: make frontend-check
+
   smoke:
     name: smoke
     runs-on: ubuntu-latest
@@ -215,6 +228,24 @@ jobs:
             make db-reset
           fi
           if make console ARGS="db:reset x"; then echo "must fail"; exit 1; fi
+
+      - name: frontend-check smoke
+        run: |
+          # In a copy, so a real frontend/ stays untouched.
+          make help | grep -q '^ *frontend-check '
+          dir="$(mktemp -d)"
+          cp -R Makefile support .env.example "$dir"
+          cd "$dir"
+          make frontend-check | grep -q 'frontend-check skipped'
+          mkdir frontend
+          echo '{"name": "smoke", "lockfileVersion": 3, "packages": {}}' > frontend/package-lock.json
+          echo '{"name": "smoke", "scripts": {"check": "echo ran > ran"}}' > frontend/package.json
+          make frontend-check
+          test -e frontend/ran
+          for scripts in '{"check": "exit 1"}' '{"check": ""}' '{}'; do
+            echo "{\"name\": \"smoke\", \"scripts\": $scripts}" > frontend/package.json
+            if make frontend-check; then echo "must fail"; exit 1; fi
+          done
 
       - name: Show container state on failure
         if: failure()
