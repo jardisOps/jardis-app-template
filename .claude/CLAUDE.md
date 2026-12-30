@@ -1,55 +1,19 @@
 # Working in this project
 
-Derived from jardis-app-template (see `git log` of the initial commit for the
-version). These are the rules for working in THIS project; usage is in
-`README.md`. Artefacts (code, comments, docs, messages) are written in English.
+This project was set up from jardis-app-template; tag and commit stand in
+`.jardis/template.json`. One project is one domain.
 
-## Images
+- Runtime (services, `.env`, secrets, make targets, worker, database): skill
+  `devops-app-template`; without Jardis, `README.md`.
+- Places for hand code in `src/`: skill `generated-code-extend` section 10.
+  `src/{Domain}/{BC}/Model/` is overwritten on every build.
+- Yours, never generated: `public/index.php`, `bin/console`,
+  `src/App/BuildHttpApp.php`, `src/App/Console/`, `src/App/FindEventRouter.php`,
+  `support/`. `src/App/bootstrap.php` is written once, then yours.
+- One configuration file, `.env` in the project root. Never create `.env.local`
+  or `.env.{APP_ENV}`: the kernel would load it, make and compose would not.
+- Switch services in `.env`, never in `support/docker-compose.yml`; no
+  `env_file: ../.env` on a service, it would hand every password to every container.
+- No `Dockerfile` here: the images come from `headgent/phpcli` and `headgent/phpfpm`.
 
-Images come from `headgent/phpcli` and `headgent/phpfpm` (Docker Hub); there is
-no Dockerfile here. A missing runtime capability is solved in the image
-source, not worked around in this repo.
-
-## Opt-in services via compose profiles
-
-Every service beyond `web` + `app` carries a `profiles:` label and is switched
-by ONE line: `COMPOSE_PROFILES` in the root `.env` (the machine-writable
-interface for Jardis; never edit the YAML). Profiles: `db-mariadb` /
-`db-postgres` (alternatives, both on network alias `db` -- never enable both),
-`cache`, `rabbitmq`, `kafka`, `mail`, `worker`, `cli`. `stop`/`status` use
-`--profile "*"` so no profile is ever missed. The application side is switched
-by commented switch-point lines in the service blocks of `.env`.
-
-## One configuration layer, one file
-
-Every configuration value lives exactly once, in the `.env` in the project
-root (the Jardis project-layout convention). Three readers share the file and
-each reads only the keys it knows:
-
-- **docker compose** interpolates `${...}` in `support/docker-compose.yml` and
-  passes each service exactly its keys via `environment:`. Never
-  `env_file: ../.env` on a service (nginx would receive the DB passwords).
-- **make** does `include .env`; the rule `.env: .env.example` creates it.
-- **The kernel** runs `DotEnv::loadPrivate(<projectRoot>)` inside the
-  container. The process environment always wins (12-factor III).
-
-The file is divided into blocks (`# === <name> ===`): `stack` and `nginx`
-belong to the template, the other eight to the kernel contract. Whoever reads
-a key names it; the template mirrors it and invents no names. There is no
-cascade: no `.env.local`, no `.env.{APP_ENV}`; the guardrail rejects them.
-
-## Ownership of generated code
-
-`src/` is the builder's OutputDir and is NOT in `.gitignore`: ownership is mixed.
-
-| Path | Owner |
-|---|---|
-| `.env` | you, from the first `make` -- the `COMPOSE_PROFILES` line stays machine-writable |
-| `.env.example` | the template -- the delivered original every clone starts from |
-| `src/{BC}/Model/` | generator, hermetic -- overwritten on every build |
-| `src/App/bootstrap.php` | written once, then yours (ForceOverwrite:false) |
-| `src/{BC}/Closure/`, parts of `Process/` | yours |
-| `public/index.php`, `bin/console`, `src/App/BuildHttpApp.php` | yours, never generated |
-
-A second domain does not appear in `bootstrap.php` by itself: add its facade
-line by hand.
+Jardis places its skills when it starts (`jardis ui` or `jardis mcp`).

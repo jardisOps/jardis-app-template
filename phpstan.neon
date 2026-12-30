@@ -2,6 +2,10 @@ parameters:
     # Analysis level, 0 to 8
     level: 8
 
+    # Result cache, relative to this file. Inside the project because `make phpstan`
+    # runs in a throwaway container; var/* is not in Git. Safe to delete.
+    tmpDir: var/phpstan
+
     # Directories to analyse. public/ and bin/ are listed first and are never
     # empty: with only src/ and tests/ the run aborts with "No files found to
     # analyse" in the delivered state, and the shipped code — the front

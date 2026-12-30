@@ -28,11 +28,16 @@ make stop
 
 The first `make` call creates `.env` from the versioned `.env.example` — the
 Makefile remakes the missing include and restarts itself, so there is no
-bootstrap step to forget. `.env` is yours from then on; it is gitignored.
+bootstrap step to forget. The copy gets one value of its own: a fresh random
+`AUTH_TOKEN_KEY` (needs `openssl` on the host), the key that signs the access
+tokens. `.env` is yours from then on; it is gitignored. In production, set
+`AUTH_TOKEN_KEY` to a fixed value; several instances need the same one.
 
 If port 8080 is taken, change `HTTP_PORT` in `.env`. There is no second file
 to look in: **one file, no overlays** — no `.env.local`, no `.env.{APP_ENV}`.
-The guardrail rejects such a file so nobody builds an invisible second layer.
+The kernel's DotEnv would load such a file on top of `.env`, `make` and
+`docker compose` would not; the guardrail (pre-commit hook and CI) therefore
+rejects it.
 In PHPStorm, point the run configuration's EnvFile at `<root>/.env`.
 
 The delivered state runs on SQLite and needs no database container. That is
@@ -64,7 +69,13 @@ COMPOSE_PROFILES=db-mariadb,cache,mail
 | `mail` | Mailpit (SMTP catcher) | `mail:1025`, UI on `:8025` |
 | `worker` | supervised `bin/console` | set `WORKER_COMMAND` first (`events:consume`: see "Event worker") |
 
-`make start` picks the profiles up automatically. The application side is
+`make start` picks the profiles up automatically. After taking a profile out,
+use `make restart`: `make start` leaves the container of that profile running.
+Set `WORKER_COMMAND` before you switch the `worker` profile on: the delivered
+`list` ends at once and the container restarts forever. A running worker keeps
+the code and the `.env` it started with, so restart it after a change.
+
+The application side is
 switched on separately, in the same `.env` — one block per kernel adapter
 (`database`, `redis`, `cache`, `logger`, `http`, `mail`, `messaging`), each
 carrying commented, ready-to-uncomment values that point at the service names
@@ -238,6 +249,7 @@ What to know when you run it:
 | `src/App/BuildHttpApp.php` | builds the application once (kernel, versions, middleware, route mount, session revocation) — shared by `public/index.php` and `bin/console system` |
 | `bin/console` | CLI entry point for workers, cron, one-off commands; `system` runs one door call as the system user, `events:consume` is the event worker |
 | `src/` | the Builder's OutputDir. `src/App/bootstrap.php` and one folder per domain |
+| `docs/knowledge/` | why something was decided in this project: `INDEX.md`, then one page per bounded context; every topic adds its decision and reason |
 | `support/` | build tooling: compose file, Makefile modules, nginx template |
 | `.env.example` | the delivered original — versioned, trivial defaults |
 | `.env` | **the** configuration: stack, nginx and application, one block each. Yours, gitignored, created from `.env.example` by `make` |
@@ -246,6 +258,42 @@ The rule behind it: every configuration value of this project lives exactly
 once, in the project root, in one file — the place every tool already looks
 (`docker compose`, `make`, the kernel's DotEnv, your IDE). There is no
 separate runtime configuration directory any more, and no overlay file.
+
+### Which values reach a container
+
+The kernel reads `.env` itself, from the mounted project. Only the keys listed
+under `environment:` in `support/docker-compose.yml` arrive as process
+environment; for the PHP containers (`app`, `phpcli`, `worker`) these are
+`APP_ENV`, `PHP_*`, `APCU_SHM_SIZE`, `OPCACHE_*`, `XDEBUG_*` and `PCOV_ENABLED`.
+
+The process environment wins over the file, but only for a key that arrives in
+the container **and** has an active line in `.env` (an empty one is enough).
+To inject any other value from the host or a CI (`DB_PASSWORD`,
+`AUTH_TOKEN_KEY`, `MAIL_PASSWORD`, ...), add it to `environment:` of the PHP
+containers that need it. `APP_SECRET_KEY` needs that line too, but never stands
+in `.env`.
+
+`APP_ENV` picks a profile of the images, but `.env` sets `PHP_DISPLAY_ERRORS`,
+`PHP_ERROR_REPORTING`, `OPCACHE_*` and `XDEBUG_MODE` one by one, and these win.
+Change them too for production-like behaviour.
+
+### Name of the stack and its data
+
+`COMPOSE_PROJECT_NAME` names containers, network and volumes; Jardis gives every
+project it sets up its own. Do not change it once there is data: the services
+would start with new, empty volumes. Two folders with the same value share one
+stack.
+
+| Command | What is deleted |
+|---|---|
+| `make stop` | containers, with them the contents of Redis and Mailpit |
+| `make clean` | containers and volumes: MariaDB, PostgreSQL, RabbitMQ, Kafka |
+| `make remove` | the same and the images |
+| `make db-reset` | every table and view, see "Datenbank zurücksetzen" |
+
+None of them asks. `make clean` and `make remove` stop only the containers of
+the current profiles; run `make stop` before. The SQLite file `var/app.sqlite`
+survives both, so do not empty `var/` as a whole.
 
 ## Where the ENV keys come from
 
@@ -293,32 +341,37 @@ Credentials never go into the versioned `.env.example` in plaintext. Run
 then `make encrypt VALUE="..."` and put the printed ciphertext into `.env`,
 e.g. `MAIL_PASSWORD=secret(...)`. The key file is the only real secret: in
 production it is mounted (volume or K8s secret) at the same path, or the key
-comes from `APP_SECRET_KEY` in the process environment. The kernel resolves
+comes from `APP_SECRET_KEY` in the process environment of the container (see
+"Which values reach a container"). The kernel resolves
 `secret(...)` values during bootstrap — application code only ever sees
 plaintext.
 
-**One limit, enforced by the guardrail:** only keys the *kernel* reads may
+**One limit:** only keys the *kernel* reads may
 carry `secret(...)`. A key that `docker compose` consumes (every `${KEY}` in
 `support/docker-compose.yml` — `DB_USER`, `DB_PASSWORD`, `RABBITMQ_*`, the
 `NGINX_*` set, …) must stay plaintext: compose has no decryption step and
-would hand the ciphertext to the container verbatim. Keep the trivial dev
-default there and inject the real value through the process environment,
-which always wins over the file.
+would hand the ciphertext to the container verbatim. The guardrail checks this in
+`.env.example` only, never in `.env`. Keep the trivial dev default in
+`.env.example` and put the real value into `.env`. A `DB_PASSWORD` set only in
+the process environment reaches the database container, but not PHP, which goes
+on reading `.env`: add it to `environment:` of the PHP containers as well.
 
 ## Ownership
 
-The project-root/`.env`/`src` layout is a Jardis-wide convention (see
-the `projekt-layout-konvention` entry in the Jardis knowledge base) — this
+The project-root/`.env`/`src` layout is a Jardis-wide convention — this
 template's part of it is which paths Jardis writes once and which stay
 yours from the start:
 
 | Path | Owned by |
 |---|---|
-| `.env` | you, from the first `make` on — except the `COMPOSE_PROFILES` line, which stays machine-writable for provisioning tools |
-| `.env.example` | the template — the delivered original every clone starts from |
-| `src/{BC}/Model/` | the Builder, hermetic — overwritten on every build |
+| `.env` | you, from the first `make` on; the Jardis tools write it too (services, settings, `AUTH_TOKEN_KEY`) |
+| `.env.example` | the template — the delivered original; setting up a project puts its `COMPOSE_PROJECT_NAME` in |
+| `src/{Domain}/{BC}/Model/` | the Builder, hermetic — overwritten on every build |
 | `src/App/bootstrap.php` | the Builder writes it **once** (`ForceOverwrite:false`); yours from that point on |
 | `public/index.php`, `bin/console`, `src/App/BuildHttpApp.php` | you — never generated |
+
+Where hand code goes inside the generated tree: skill `generated-code-extend`,
+section 10. Template tag and commit of the project: `.jardis/template.json`.
 
 ## Wiring in a generated domain
 
@@ -332,7 +385,7 @@ yours from the start:
 4. Routes need no wiring: every build also writes
    `src/Api/{Domain}/{openapi.yaml,routes.php}`, and `src/App/BuildHttpApp.php`
    mounts each `routes.php` automatically with the matching facade from the
-   `bootstrap.php` array (positional call `($routes, $facade, '', $revoke)`:
+   `bootstrap.php` array (positional call `($routes, $facade, '', $revoke, $kernel)`:
    `$revoke` is the session revocation of the kernel's `auth()`, `null` without
    it; a `routes.php` whose routes end a session refuses to mount without it). Hand-written routes still go next to that loop.
    The same loop-style mount collects `src/Api/*/versions.php` for the
@@ -379,9 +432,8 @@ uses when a stack selection references an adapter not yet in
 `composer.json`.
 
 Autoloading needs no maintenance: generated domains carry top-level namespaces
-(`namespace Sales;`), and `composer.json` maps `""` to `src/`. A second domain
-works without touching any config — but note that `bootstrap.php` is not
-regenerated, so its facade line has to be added by hand.
+(`namespace Sales;`), and `composer.json` maps `""` to `src/`. One project is one
+domain; a second domain is a project of its own.
 
 Composer warns that an empty PSR-4 prefix costs performance, and that is
 correct. It is accepted here on purpose: a template cannot know the domain
@@ -418,15 +470,15 @@ in the domain manifest — never in this project.
 ## Sessions
 
 The token session is a project setting, not code you write: the Builder
-generates the middleware pipeline and `public/index.php` mounts it. The parts,
+generates the middleware pipeline and `src/App/BuildHttpApp.php` mounts it. The parts,
 all from Jardis packages (nothing is built here):
 
 | Part | Package |
 |---|---|
-| `RequireSession` PSR-15 middleware (401 envelope, request attributes) | `jardiscore/app` >= 1.6 |
-| `SignedTokenAuthenticator`, `SessionManager`, `DbTokenStore`, `Credential` | `jardissupport/auth` >= 1.5 |
+| `RequireSession` PSR-15 middleware (401 envelope, request attributes) | `jardiscore/app` |
+| `SignedTokenAuthenticator`, `SessionManager`, `DbTokenStore`, `Credential` | `jardissupport/auth` |
 | `DbConnectionInterface` for the store | `jardisadapter/dbconnection` |
-| `RequestAttribute::SUBJECT` / `::SUBJECT_ID` / `::TENANT` / `::SESSION` | `jardissupport/contracts` >= 2.9 |
+| `RequestAttribute::SUBJECT` / `::SUBJECT_ID` / `::TENANT` / `::SESSION` | `jardissupport/contracts` |
 
 **1. Create the token table once** (pick the file of your `DB_DRIVER`: `mysql.sql`,
 `pgsql.sql` or `sqlite.sql`):
@@ -442,7 +494,7 @@ run changes nothing. Only the SHA-256 hash of a token is stored.
 `update_project_settings`, or the project page of the Builder UI). The default is
 `["session"]`: every build writes `src/App/middleware.php` from that list and
 `src/App/bootstrap.php` returns it as the `middleware` entry, which
-`public/index.php` registers in list order. Nothing to wire by hand; `health()`
+`src/App/BuildHttpApp.php` registers in list order. Nothing to wire by hand; `health()`
 is anonymous on its own. A route is public through the model door
 `door: anonymous` (MCP `save_process` / `save_queries`), which the generated
 `routes.php` emits as `$routes->anonymous()`.
@@ -465,7 +517,7 @@ attributes (documentation, not a rule the Builder enforces).
 `RequestAttribute::TENANT` (`jardisTenant`). The tenant attribute is absent —
 never `null` — when the token carries none; the token's `tenant` claim is set at
 login: `$sessionManager->create(Subject::from('42'), ['tenant' => 'acme'])`
-(`SessionManager` over the same `DbTokenStore`; login/refresh/... come from the Builder blueprint "Access" (in progress), whose nodes call `kernel->auth()`).
+(`SessionManager` over the same `DbTokenStore`; reach it with `$kernel->auth()?->sessions()`; login and the other session doors come from the Builder blueprint "Access").
 The access token is signed (`SignedTokenAuthenticator`, key `AUTH_TOKEN_KEY` in
 `.env.example`): `RequireSession` verifies it without any database access per
 request. Only refreshing a session goes through `DbTokenStore`.
@@ -473,7 +525,7 @@ Two more attributes come with the session: `RequestAttribute::SUBJECT_ID`
 (`jardisSubjectId`, the bare id `42` - no `user:` prefix to split) and
 `RequestAttribute::SESSION` (`jardisSession`, the reference of exactly this
 session). Log the caller out without parsing the token:
-`$sessionManager->invalidateByReference($request->getAttribute(RequestAttribute::SESSION))`
+`$kernel->auth()?->sessions()->invalidateByReference($request->getAttribute(RequestAttribute::SESSION))`
 (`invalidateAll('user:42')` still revokes every session of the subject).
 
 **Hand route, anonymous.** A route you register yourself in `src/App/BuildHttpApp.php`
@@ -619,7 +671,7 @@ is a separate, larger door limit and PHP stays the binding one.
 
 ## What the generated domain does at the door
 
-Three behaviours of generated code that a client or a hand-written route has to
+Five behaviours of generated code that a client or a hand-written route has to
 know. They come from the Builder, not from this project — nothing to configure.
 
 - **Transaction bracket:** every generated process runs in **one** transaction.
@@ -638,8 +690,9 @@ know. They come from the Builder, not from this project — nothing to configure
 - **Computed fields:** a column marked `computed` in the aggregate is not part of
   any create/update request. A request body that names it is answered with `400`
   (`fields[]` reason `unknown`); reads, lists and the aggregate record still
-  carry it. It is written only from inside the domain, by a process node
-  through the family-internal `Set{Entity}Computed` command.
+  carry it. It is written only from inside the domain: by the Closure bound to
+  the column, or by a process node through the family-internal
+  `Set{Entity}Computed` command.
 - **Strict date forms:** `date` is `Y-m-d` and must be a real calendar day,
   `datetime` is RFC 3339 (offsets and `Z` are accepted and normalised to UTC),
   `time` is `H:i:s`. Anything else, also a calendar-invalid value, is answered
@@ -648,42 +701,46 @@ know. They come from the Builder, not from this project — nothing to configure
 
 ## Skills for AI assistance
 
-`jardis/dev-skills` is a Composer plugin in `require-dev`. On every
-`composer install` it scans `vendor/jardis*/` and installs the matching skills
-into `.claude/skills/`, plus an aggregated `AGENTS.md`. The installed skills
-are deliberately **not** tracked — they come from `vendor/` and would produce
-phantom diffs on every update.
+Jardis brings the skills, reviewers and rules for AI agents. Every start of
+`jardis ui` or `jardis mcp` places them in the project, together with the skills
+of the installed Jardis packages: `.claude/skills/`, `.agents/skills/`,
+`.claude/agents/jardis/` and `.claude/rules/jardis/`.
 
-`composer.json` sets `agents-md` to `aggregate` explicitly. Without the key the
-plugin would apply its `none` default to this project (root package names
-`jardis*`, here `jardisops/jardis-app-template`) and empty the managed block of
-`AGENTS.md`. The plugin also creates `.agents/` and `.claude/agents/`; they are
-meant to be committed, so they are not in `.gitignore`. Agent files for the
-other tools (`.codex/`, `.cursor/`, `.gemini/`, `.github/agents/`) are written
-only for the hosts listed under `hosts` in `extra."jardis/dev-skills"`; this
-template sets no `hosts` key, so the default `claude` applies and a project
-adds the tools it actually uses.
-
-After every install or require of a Jardis package (adapters too, for example
-after `set_stack_selection`), `AGENTS.md` and `.agents/skills/<package>/` change;
-commit them together with `composer.lock` (see the `jardis/dev-skills` README).
+They do not belong in Git; each delivered folder ignores itself. A clone has
+none of them until Jardis has been started in it once.
 
 ## Quality
 
 ```sh
-make phpunit     # tests
+make qa          # all checks: phpcs, phpstan, phpunit, integration-test
+make phpunit     # unit tests
+make phpunit FILTER=DbResetTest   # only the matching tests
+make integration-test             # needs `make start`; takes FILTER= too
 make phpstan     # level 8
 make phpcs       # PSR-12 + strict types
 make phpcbf      # fix what phpcs can repair automatically
 ```
 
-The pre-commit hook runs `phpcs` on the staged `*.php` files and `phpstan` over
-the whole `phpstan.neon` scope; either failing blocks the commit. Run
-`make phpcbf` before committing. The style rules a generated project is held to
-are summarised in `AGENTS.md` (below the managed block); `phpcs.xml` is
-authoritative. `ext-bcmath` is required for decimal values.
+`make qa` stops at the first failure. It runs the integration tests only if
+`tests/Integration` contains a `*Test.php`, and then needs the running stack
+(`make start`). `make phpunit` and `make integration-test` fail when no test
+ran, also when `FILTER` matches nothing.
 
-The same three gates run as GitHub Actions on every PR
+`phpcs` and `phpstan` keep their results in `var/phpcs.cache` and `var/phpstan/`,
+so a repeated run checks only what changed. Both are not in Git and can be
+deleted at any time.
+
+`make install-hooks` writes a pre-commit and a pre-push hook. The pre-commit
+hook refuses a branch that is not `feature/`, `fix/` or `hotfix/` plus 1 to 7
+digits, `_` and a name (`feature/261230_invoice`), so also a commit on `main`,
+and a Git user name with one of `. , : ! @ # $ % ^ & * ( ) _ +`. It runs `phpcs` on the staged `*.php` files and `phpstan` over
+the whole `phpstan.neon` scope; either failing blocks the commit. Run
+`make phpcbf` before committing. The pre-push hook runs `phpcs`, `phpstan` and
+`phpunit`. The style rules a generated project is held to
+are summarised in `AGENTS.md`; `phpcs.xml` is authoritative. `ext-bcmath` is
+installed for code that calculates with decimal values.
+
+`phpcs`, `phpstan` and `phpunit` also run as GitHub Actions on every PR
 (`.github/workflows/ci.yml`, house-line copy of the package repos' CI).
 No secret is required: the Docker Hub login step only runs when a
 `DOCKER_PAT` secret is configured. A fourth, template-specific `smoke` job
@@ -695,6 +752,5 @@ Because `.env.example` is versioned, a secret guardrail
 into it — known token formats and non-trivial plaintext values for
 `*_PASSWORD`/`*_SECRET`/`*_TOKEN`/`*_KEY` keys. It also blocks `secret(...)`
 on a compose-consumed key (compose cannot decrypt) and any overlay file next
-to `.env`. Encrypt kernel-only values as `secret(...)`, or inject the real
-value through the process environment. The pre-commit hook runs it on staged
+to `.env`. Real values belong in `.env`, kernel-only ones as `secret(...)`. The pre-commit hook runs it on staged
 lines, CI on the whole tree.
