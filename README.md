@@ -676,6 +676,10 @@ make phpcbf      # fix what phpcs can repair automatically
 (`make start`). `make phpunit` and `make integration-test` fail when no test
 ran, also when `FILTER` matches nothing.
 
+`phpcs` and `phpstan` keep their results in `var/phpcs.cache` and `var/phpstan/`,
+so a repeated run checks only what changed. Both are not in Git and can be
+deleted at any time.
+
 The pre-commit hook runs `phpcs` on the staged `*.php` files and `phpstan` over
 the whole `phpstan.neon` scope; either failing blocks the commit. Run
 `make phpcbf` before committing. The style rules a generated project is held to

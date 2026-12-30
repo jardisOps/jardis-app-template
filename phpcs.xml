@@ -12,6 +12,8 @@
     <exclude-pattern>vendor/*</exclude-pattern>
     <exclude-pattern>tests/*</exclude-pattern>
     <exclude-pattern>support/*</exclude-pattern>
+    <!-- The built pages (make frontend), not in Git -->
+    <exclude-pattern>public/app/*</exclude-pattern>
 
     <!-- Rules for best practices -->
     <rule ref="Generic.Files.LineLength">

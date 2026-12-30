@@ -7,6 +7,7 @@
 # - `make qa` runs all checks in one go.
 # - phpunit and integration-test take FILTER=, and a run without a single test
 #   fails (--fail-on-empty-test-suite covers a filter without a match, too).
+# - phpcs keeps its results in var/phpcs.cache and runs without Xdebug.
 #
 # FILTER is a command-line variable, so make exports it to the recipe shell; the
 # recipe only ever reads it as a quoted shell variable, never splices the make
@@ -64,8 +65,11 @@ phpstan: ## Run PHPStan analysis
 # public/ as well as src/: the front controller is shipped code. bin/console
 # stays out — phpcs filters by file extension and silently skips a file
 # without one. PHPStan does cover it.
+# The cache lies in the project because the container is thrown away; a changed
+# file or phpcs.xml invalidates it. Xdebug off nearly halves a run without it
+# (PHPStan switches Xdebug off by itself).
 phpcs: ## Run coding standards
-	$(DOCKER_COMPOSE) run --rm --no-deps phpcli vendor/bin/phpcs /app/src /app/public
+	$(DOCKER_COMPOSE) run --rm --no-deps -e XDEBUG_MODE=off phpcli vendor/bin/phpcs --cache=/app/var/phpcs.cache /app/src /app/public
 .PHONY: phpcs
 
 # Same paths as phpcs. Fixes what phpcs reports and can repair automatically;
