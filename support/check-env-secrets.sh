@@ -121,7 +121,8 @@ exactly one config file. Fix one of these ways:
   - encrypt a KERNEL-only value:  make encrypt VALUE="..."  ->  KEY=secret(...)
     (not for keys docker compose reads — compose cannot decrypt)
   - keep the trivial dev default here and inject the real value through the
-    process environment (12-factor III: it always wins over the file)
+    process environment of the container; it wins over the file if the
+    container receives the key and .env has an active line for it
   - delete the overlay file and put its values into .env
 False positive on purpose? Re-run with JARDIS_ALLOW_ENV_SECRET=1.
 EOF

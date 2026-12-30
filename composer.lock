@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b307ff30fadec3be8b309bd0d1c2b263",
+    "content-hash": "7655ac6169b3eb3eaf140438e8bf8353",
     "packages": [
         {
             "name": "jardisadapter/cache",
@@ -1117,16 +1117,16 @@
         },
         {
             "name": "jardissupport/response",
-            "version": "v4.6.0",
+            "version": "v4.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jardisSupport/response.git",
-                "reference": "7f1b36439941191df5fda28966bcef7847132d92"
+                "reference": "f2e48967b7d43a1cf1abbd9a1d049fc44db5a69c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisSupport/response/zipball/7f1b36439941191df5fda28966bcef7847132d92",
-                "reference": "7f1b36439941191df5fda28966bcef7847132d92",
+                "url": "https://api.github.com/repos/jardisSupport/response/zipball/f2e48967b7d43a1cf1abbd9a1d049fc44db5a69c",
+                "reference": "f2e48967b7d43a1cf1abbd9a1d049fc44db5a69c",
                 "shasum": ""
             },
             "require": {
@@ -1175,9 +1175,9 @@
                 "docs": "https://docs.jardis.io/en/support/response",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisSupport/response/issues",
-                "source": "https://github.com/jardisSupport/response/tree/v4.6.0"
+                "source": "https://github.com/jardisSupport/response/tree/v4.7.0"
             },
-            "time": "2026-12-01T16:29:45+00:00"
+            "time": "2026-12-07T18:36:13+00:00"
         },
         {
             "name": "jardissupport/scheduling",
@@ -2152,78 +2152,6 @@
         }
     ],
     "packages-dev": [
-        {
-            "name": "jardis/dev-skills",
-            "version": "v1.57.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/jardisTools/dev-skills.git",
-                "reference": "f79c7992bd841914e2712a9f118c520ce7f06a40"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/jardisTools/dev-skills/zipball/f79c7992bd841914e2712a9f118c520ce7f06a40",
-                "reference": "f79c7992bd841914e2712a9f118c520ce7f06a40",
-                "shasum": ""
-            },
-            "require": {
-                "composer-plugin-api": "^2",
-                "php": ">=8.3"
-            },
-            "require-dev": {
-                "composer/composer": "2.11.4",
-                "phpstan/phpstan": "2.2.3",
-                "phpunit/phpunit": "11.5.55",
-                "squizlabs/php_codesniffer": "3.13.6"
-            },
-            "bin": [
-                "scripts/pool-check.php"
-            ],
-            "type": "composer-plugin",
-            "extra": {
-                "class": "JardisTools\\DevSkills\\Plugin"
-            },
-            "autoload": {
-                "psr-4": {
-                    "JardisTools\\DevSkills\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Jardis Development",
-                    "email": "jardisDev@headgent.com"
-                }
-            ],
-            "description": "Composer plugin that installs Jardis Skills and aggregates AGENTS.md for AI-assisted development (Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI)",
-            "homepage": "https://jardis.io",
-            "keywords": [
-                "Headgent",
-                "agents.md",
-                "ai-assisted",
-                "ai-assisted-development",
-                "claude-code",
-                "codex",
-                "composer-plugin",
-                "cursor",
-                "ddd",
-                "domain-driven-design",
-                "gemini-cli",
-                "github-copilot",
-                "jardis",
-                "skills"
-            ],
-            "support": {
-                "docs": "https://docs.jardis.io/en/skills",
-                "email": "jardisDev@headgent.com",
-                "issues": "https://github.com/jardisTools/dev-skills/issues",
-                "source": "https://github.com/jardisTools/dev-skills/tree/v1.57.0"
-            },
-            "time": "2026-12-26T12:35:11+00:00"
-        },
         {
             "name": "myclabs/deep-copy",
             "version": "1.14.0",

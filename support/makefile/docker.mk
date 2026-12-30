@@ -12,6 +12,5 @@ clean: ## Stop containers and clean up volumes
 remove: ## Stops and removes containers, images, network and caches
 	@echo "Removing all Docker resources..."
 	@$(DOCKER_COMPOSE) down --volumes --remove-orphans --rmi "all"
-	@docker images --filter dangling=true -q 2>/dev/null | xargs -r docker rmi 2>/dev/null || true
 	@echo "Complete removal done."
 .PHONY: remove
