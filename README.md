@@ -280,6 +280,9 @@ To inject any other value from the host or a CI (`DB_PASSWORD`,
 containers that need it. `APP_SECRET_KEY` needs that line too, but never stands
 in `.env`.
 
+A deployed image has no `.env`: there the process environment is the whole
+configuration, and every service whose keys are set is available.
+
 `APP_ENV` picks a profile of the images, but `.env` sets `PHP_DISPLAY_ERRORS`,
 `PHP_ERROR_REPORTING`, `OPCACHE_*` and `XDEBUG_MODE` one by one, and these win.
 Change them too for production-like behaviour.

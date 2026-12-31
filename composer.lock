@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7a2c46b8dca7756c0cc34db7ac36a7bc",
+    "content-hash": "30943721de781316666c78ea72830aba",
     "packages": [
         {
             "name": "jardisadapter/cache",
@@ -424,23 +424,23 @@
         },
         {
             "name": "jardiscore/kernel",
-            "version": "v2.10.0",
+            "version": "v2.11.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jardisCore/kernel.git",
-                "reference": "c845789cf5dcc4f1b53f4088cd6e31e27eb46789"
+                "reference": "951c1791042d49ce6f6fff7e487d20145c4e8830"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisCore/kernel/zipball/c845789cf5dcc4f1b53f4088cd6e31e27eb46789",
-                "reference": "c845789cf5dcc4f1b53f4088cd6e31e27eb46789",
+                "url": "https://api.github.com/repos/jardisCore/kernel/zipball/951c1791042d49ce6f6fff7e487d20145c4e8830",
+                "reference": "951c1791042d49ce6f6fff7e487d20145c4e8830",
                 "shasum": ""
             },
             "require": {
                 "ext-pdo": "*",
                 "jardissupport/classversion": "^1.0",
                 "jardissupport/contracts": "^2.19",
-                "jardissupport/dotenv": "^1.6",
+                "jardissupport/dotenv": "^1.6.4",
                 "jardissupport/factory": "^1.0",
                 "php": ">=8.2",
                 "psr/container": "^2.0",
@@ -527,9 +527,9 @@
                 "docs": "https://docs.jardis.io/en/core/kernel",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisCore/kernel/issues",
-                "source": "https://github.com/jardisCore/kernel/tree/v2.10.0"
+                "source": "https://github.com/jardisCore/kernel/tree/v2.11.0"
             },
-            "time": "2026-12-03T18:02:21+00:00"
+            "time": "2026-12-31T13:28:46+00:00"
         },
         {
             "name": "jardissupport/acl",
@@ -928,16 +928,16 @@
         },
         {
             "name": "jardissupport/dotenv",
-            "version": "v1.6.3",
+            "version": "v1.6.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jardisSupport/dotenv.git",
-                "reference": "bf549b33c4986d655484dc5bd29297565e930621"
+                "reference": "5125b0308e6f8ebf8aa44eda83fb15ee8a99c965"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisSupport/dotenv/zipball/bf549b33c4986d655484dc5bd29297565e930621",
-                "reference": "bf549b33c4986d655484dc5bd29297565e930621",
+                "url": "https://api.github.com/repos/jardisSupport/dotenv/zipball/5125b0308e6f8ebf8aa44eda83fb15ee8a99c965",
+                "reference": "5125b0308e6f8ebf8aa44eda83fb15ee8a99c965",
                 "shasum": ""
             },
             "require": {
@@ -987,9 +987,9 @@
                 "docs": "https://docs.jardis.io/en/support/dotenv",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisSupport/dotenv/issues",
-                "source": "https://github.com/jardisSupport/dotenv/tree/v1.6.3"
+                "source": "https://github.com/jardisSupport/dotenv/tree/v1.6.4"
             },
-            "time": "2026-10-02T12:29:10+00:00"
+            "time": "2026-12-31T12:49:10+00:00"
         },
         {
             "name": "jardissupport/factory",

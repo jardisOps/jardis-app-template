@@ -40,8 +40,8 @@ $app = is_file($bootstrap)
 
 $kernel = $app['kernel'];
 
-// The process environment comes first: the kernel only knows the keys of the
-// .env file, and a deployed image has none.
+// The process environment comes first: with a .env the kernel only knows the
+// keys that file names, so an APP_ENV set outside of it would be missed.
 $production = (getenv('APP_ENV') ?: $kernel->env('app_env')) === 'prod';
 
 switch ($command) {

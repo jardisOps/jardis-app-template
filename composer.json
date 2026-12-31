@@ -13,7 +13,7 @@
         "jardisadapter/http": "^1.1",
         "jardisadapter/messaging": "^1.3.0",
         "jardiscore/app": "^3.8",
-        "jardiscore/kernel": "^2.10",
+        "jardiscore/kernel": "^2.11",
         "jardissupport/acl": "^1.2.1",
         "jardissupport/auth": "^2.1",
         "jardissupport/classversion": "^1.0.7",
