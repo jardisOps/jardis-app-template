@@ -36,6 +36,9 @@ final class RecordingServerPdo extends PDO
             str_contains($query, 'DATABASE()') && !str_contains($query, 'information_schema') => "SELECT 'app', 1",
             str_contains($query, '@@FOREIGN_KEY_CHECKS') => 'SELECT 0, 1',
             str_contains($query, 'current_schema(), 1') => "SELECT 'pub', 1",
+            // Not a query of DbReset: the migration behind the drops stops here.
+            !str_contains($query, 'pg_class') && !str_contains($query, 'information_schema')
+                => throw new PDOException('the recorder answers the queries of DbReset only'),
             default => $this->driver === 'pgsql'
                 ? "SELECT 'VIEW', 'v1' UNION ALL SELECT 'TABLE', '" . $name . "'"
                 : "SELECT 'TABLE', '" . $name . "' UNION ALL SELECT 'VIEW', 'v1'",

@@ -101,55 +101,61 @@ runs the real `WORKER_COMMAND` once and therefore needs a prior
 
 ### Schema einspielen
 
-Table creation is not done by the kernel (Säule 1) — one command sets up the
-whole database over the project's own DB connection (`DB_*` from `.env`, no DB
-client binary needed):
+Table creation is not done by the kernel (Säule 1) — one command brings the
+database up to date over the project's own DB connection (`DB_*` from `.env`, no
+DB client binary needed). The database itself must exist already:
 
 ```sh
-make db-import
+make db-migrate
 ```
 
-It is a rule over the installed state, not a list: for the configured driver it
-imports, in this order and each in sorted order,
+It runs every migration that has not run yet, each exactly once, and keeps the
+rows. A second run does nothing. `jardissupport/migration` does the work, in this
+order:
 
-1. the SQL of every installed Jardis package — the file named after the driver
-   in `vendor/jardis*/<package>/resources/sql/` (`mysql.sql`, `pgsql.sql`,
-   `sqlite.sql`; read from `vendor`, never copied), e.g. `auth_tokens` of
-   `jardissupport/auth` and `acl_entries` (the per-record access entries) of
-   `jardissupport/acl`;
-2. every BC schema `.jardis/<Domain>/<Subdomain>/<BC>/Schema.<dialect>.sql` of
-   that driver (written by the Builder's `build`; one file per BC directory).
+1. the SQL of every installed Jardis package, read from `vendor`
+   (`resources/sql/<driver>.sql`, then `resources/migrations/<driver>/`), e.g.
+   `auth_tokens` of `jardissupport/auth` and `acl_entries` (the per-record access
+   entries) of `jardissupport/acl`;
+2. the migrations of the application, `.jardis/.migrations/<dialect>/`, which the
+   Builder's `build` writes (`mysql` also serves MariaDB, `postgres`, `sqlite`).
 
-Each file prints one line (path, number of statements). No file found for the
-driver → exit code 1 with a plain message. Via MCP: `run_make_target
-{target: "db-import"}` (10-minute limit). Underneath it is
-`bin/console db:import`; the first failing statement stops the import and is
-reported with its file and number.
+What has run stands in the table `jardis_migration`. An existing database that has
+all tables of `0001_schema.sql` is adopted without running it. Any failure exits
+with code 1 and a `db:migrate: …` message.
 
-To import a single file only:
-
-```sh
-make db-import SCHEMA=.jardis/<Domain>/<Subdomain>/<BC>/Schema.mariadb.sql
-```
-
-`SCHEMA` is relative to the project root and must stay inside it.
-
-| `DB_DRIVER` | BC schema file (one per BC directory, first match) |
+| Command | What it does |
 |---|---|
-| `mysql` | `Schema.mariadb.sql`, else `Schema.mysql.sql` |
-| `pgsql` | `Schema.postgres.sql`, else `Schema.pgsql.sql` |
-| `sqlite` | `Schema.sqlite.sql` |
+| `make db-migrate` | run what has not run yet, the data stays |
+| `make db-import` | the same, under the name deployments call |
+| `make db-import SCHEMA=<file>` | run one SQL file, without recording it |
+| `make db-reset` | delete ALL DATA, then `db-migrate` |
 
-A single `Schema.<dialect>.sql` that does not match the connection's driver is
-refused; in the whole-database run foreign-dialect files are skipped. Notes:
+**While the schema is a draft**, every change of the model rewrites
+`0001_schema.sql`. A database that already ran it is not altered: `db-migrate` and
+`db-import` stop and name `make db-reset`. Once the schema is fixed in the Builder,
+each change becomes a new file and the data stays.
 
-- The MySQL/MariaDB file creates the database from the export
-  (`CREATE DATABASE IF NOT EXISTS` + `USE`): `DB_DATABASE` must match that
-  name and `DB_USER` needs the right to create it.
-- PostgreSQL expects `DB_DATABASE` to exist already.
-- A second run is idempotent (`CREATE … IF NOT EXISTS`); a script that is not
-  idempotent fails loudly with its file name. There is no migration and no
-  DROP behaviour — `db-import` never deletes anything.
+**In production:**
+
+- Ship `.jardis/.migrations` with the application (image or server). It lies outside
+  `src/`; without it the command stops.
+- With `APP_ENV=prod` a draft schema and `db-reset` are refused. The process environment
+  counts first, then `.env`, whose default is `dev`. A deployment without jardis-ops has
+  to set `APP_ENV=prod` itself.
+- MySQL and MariaDB commit every schema change at once, there is no rollback: a failed
+  file stays half done, the next run continues at the failed statement. PostgreSQL and
+  SQLite undo the whole file. Details: README of `jardissupport/migration`.
+
+`SCHEMA` is relative to the project root and must stay inside it. The first failing
+statement stops the import; the script itself must be safe to repeat
+(`CREATE … IF NOT EXISTS`). A `Schema.<dialect>.sql` that does not match the
+connection's driver is refused. The Builder's `Schema.mysql.sql` and
+`Schema.mariadb.sql` create the database they name and switch to it
+(`CREATE DATABASE IF NOT EXISTS` + `USE`).
+
+Via MCP: `run_make_target {target: "db-migrate"}` (10-minute limit). Underneath are
+`bin/console db:migrate` and `bin/console db:import [file]`.
 
 ### Datenbank zurücksetzen
 
@@ -157,27 +163,28 @@ refused; in the whole-database run foreign-dialect files are skipped. Notes:
 make db-reset
 ```
 
-**Deletes ALL DATA, without a confirmation prompt — the caller decides.** It drops
-every table and view of the project's own database (SQLite: the database file,
-MySQL/MariaDB: `DB_DATABASE`, PostgreSQL: the current schema; nothing outside it)
-and then runs exactly `make db-import` without `SCHEMA` (package SQL, then all BC
-schemas), so the result is the empty schema state. Foreign keys do not get in the
-way: SQLite `PRAGMA foreign_keys` and MySQL `FOREIGN_KEY_CHECKS` are switched off
-around the drops and restored to their previous value; PostgreSQL drops without
-`CASCADE` in one transaction (views first, then all tables in one statement) and rolls
-back if an object outside the current schema depends on them. Without a schema for the
-driver nothing is dropped. The line
-`dropped <n> table(s), <m> view(s)` precedes the import lines; the first failure
-exits with code 1 and a `db:reset: …` (or `db:import: …`) message. Underneath it is
-`bin/console db:reset` (no argument); via MCP: `run_make_target {target: "db-reset"}`.
+**Deletes ALL DATA, without a confirmation prompt — the caller decides.** With
+`APP_ENV=prod` it refuses. It drops every table and view of the project's own database
+(SQLite: the database file, MySQL/MariaDB: `DB_DATABASE`, PostgreSQL: the current schema;
+nothing outside it) and then runs `db-migrate`, so the result is the empty schema state.
+Foreign keys do not get in the way: SQLite `PRAGMA foreign_keys` and MySQL
+`FOREIGN_KEY_CHECKS` are switched off around the drops and restored to their previous
+value; PostgreSQL drops without `CASCADE` in one transaction (views first, then all tables
+in one statement) and rolls back if an object outside the current schema depends on them.
+Before the first drop every migration file is read and checked; if one is missing or
+broken, nothing is dropped. The line `dropped <n> table(s), <m> view(s)` precedes the
+migration lines; the first failure exits with code 1 and a `db:reset: …` (or
+`db:migrate: …`) message. Underneath it is `bin/console db:reset` (no argument); via MCP:
+`run_make_target {target: "db-reset"}`.
+
 #### Database queue schema
 
 `MESSAGING_TRANSPORT=database` needs the event tables in place first — the
 kernel wires publisher and consumer, it does not create schema. With
-`jardisadapter/messaging` installed, `make db-import` creates them: the package
+`jardisadapter/messaging` installed, `make db-migrate` creates them: the package
 ships `resources/sql/{mysql,pgsql,sqlite}.sql` (tables `domain_events` and
 `domain_event_subscriptions`, same columns and indexes in all three), and
-`db:import` reads the file named after `DB_DRIVER` from `vendor` like the SQL of
+`db:migrate` runs the file named after `DB_DRIVER` from `vendor` like the SQL of
 every other Jardis package (see "Schema einspielen"). The template keeps no copy
 of it.
 
@@ -201,7 +208,7 @@ Queue and cache run on one PostgreSQL, no Redis container. Three steps:
    MESSAGING_TRANSPORT=database
    ```
 
-3. `make db-import` creates the tables from the package files
+3. `make db-migrate` creates the tables from the package files
    `vendor/jardisadapter/cache/resources/sql/pgsql.sql` and
    `vendor/jardisadapter/messaging/resources/sql/pgsql.sql`: `cache`,
    `domain_events`, `domain_event_subscriptions`. A second run is harmless.
@@ -272,6 +279,9 @@ To inject any other value from the host or a CI (`DB_PASSWORD`,
 `AUTH_TOKEN_KEY`, `MAIL_PASSWORD`, ...), add it to `environment:` of the PHP
 containers that need it. `APP_SECRET_KEY` needs that line too, but never stands
 in `.env`.
+
+A deployed image has no `.env`: there the process environment is the whole
+configuration, and every service whose keys are set is available.
 
 `APP_ENV` picks a profile of the images, but `.env` sets `PHP_DISPLAY_ERRORS`,
 `PHP_ERROR_REPORTING`, `OPCACHE_*` and `XDEBUG_MODE` one by one, and these win.
@@ -407,9 +417,9 @@ still degrades an unconfigured adapter to `null`.
 
 `jardissupport/acl` (the per-record access entries that a Builder-generated
 record protection reads and writes; table `acl_entries`, created by
-`make db-import` from the package SQL) is preinstalled the same way and comes
+`make db-migrate` from the package SQL) is preinstalled the same way and comes
 from Packagist like every other package. An existing `acl_entries` does not switch to
-the index of a newer `acl` by itself (`make db-import` only creates what is
+the index of a newer `acl` by itself (the package SQL only creates what is
 missing); how to replace the old index is described under "The Table" in the
 README of `jardissupport/acl`.
 
@@ -480,11 +490,10 @@ all from Jardis packages (nothing is built here):
 | `DbConnectionInterface` for the store | `jardisadapter/dbconnection` |
 | `RequestAttribute::SUBJECT` / `::SUBJECT_ID` / `::TENANT` / `::SESSION` | `jardissupport/contracts` |
 
-**1. Create the token table once** (pick the file of your `DB_DRIVER`: `mysql.sql`,
-`pgsql.sql` or `sqlite.sql`):
+**1. Create the token table** (package SQL, runs with every other migration):
 
 ```sh
-make db-import SCHEMA=vendor/jardissupport/auth/resources/sql/mysql.sql
+make db-migrate
 ```
 
 The DDL is `CREATE … IF NOT EXISTS` (default tables `auth_tokens` and `auth_attempts`), so a second
@@ -587,7 +596,7 @@ make console ARGS='events:consume'   # or once in the foreground
   the answer; no mapping, no retry logic and no SQL of its own.
 - **Transport.** Only a transport that can be consumed: `database`, `redis` or
   `rabbitmq` (`MESSAGING_TRANSPORT`, see `.env.example`). The `database` tables
-  per driver come with `make db-import` (see "Database queue schema"). On
+  per driver come with `make db-migrate` (see "Database queue schema"). On
   PostgreSQL each event runs in one transaction, see "PostgreSQL without Redis".
 - **A failed attempt** is an answer that is not a success (`false`), a message that is
   not an envelope, or an exception of the handler. What it does depends on the

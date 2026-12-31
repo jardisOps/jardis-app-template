@@ -167,13 +167,25 @@ jobs:
       - name: Check that make gave .env a key
         run: grep -qE '^AUTH_TOKEN_KEY=.{44}$' .env
 
+      - name: db-migrate smoke
+        run: |
+          # SQLite default. A project fixed to other databases has no SQLite migrations.
+          make help | grep -q '^ *db-migrate '
+          if [ ! -d .jardis/.migrations ] || [ -d .jardis/.migrations/sqlite ]; then
+            make db-migrate
+            make db-migrate
+          fi
+          if make console ARGS="db:migrate x"; then echo "must fail"; exit 1; fi
+
       - name: db-import smoke
         run: |
           # Without the stack: SQLite default, one-off phpcli containers.
           make help | grep -q '^ *db-import '
-          # Without SCHEMA: whole-database setup (package SQL from vendor), idempotent.
-          make db-import
-          make db-import
+          # Without SCHEMA: the same as db-migrate. A project fixed to other databases has no SQLite migrations.
+          if [ ! -d .jardis/.migrations ] || [ -d .jardis/.migrations/sqlite ]; then
+            make db-import
+            make db-import
+          fi
           rm -f /tmp/pwned
           if make db-import SCHEMA='x; touch /tmp/pwned'; then echo "must fail"; exit 1; fi
           test ! -e /tmp/pwned
@@ -184,9 +196,11 @@ jobs:
         run: |
           # SQLite default, idempotent; content checks live in tests/Unit/App/Console/DbResetTest.php.
           make help | grep -q '^ *db-reset '
-          make db-import SCHEMA=support/tests/db-import-smoke.sql
-          make db-reset
-          make db-reset
+          if [ ! -d .jardis/.migrations ] || [ -d .jardis/.migrations/sqlite ]; then
+            make db-import SCHEMA=support/tests/db-import-smoke.sql
+            make db-reset
+            make db-reset
+          fi
           if make console ARGS="db:reset x"; then echo "must fail"; exit 1; fi
 
       - name: Start the delivery stack
