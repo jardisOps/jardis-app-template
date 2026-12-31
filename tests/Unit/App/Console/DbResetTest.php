@@ -7,6 +7,7 @@ namespace Tests\Unit\App\Console;
 use App\Console\DbReset;
 use PDO;
 use PDOException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class DbResetTest extends TestCase
@@ -57,16 +58,23 @@ final class DbResetTest extends TestCase
         file_put_contents($target, $sql);
     }
 
-    /** Package SQL plus one BC schema (parent/child with a foreign key), sqlite dialect, plus a foreign-dialect file. */
+    private function writeSchema(string $dialect, string $sql): void
+    {
+        $this->writeNested(
+            '.jardis/.migrations/' . $dialect . '/0001_schema.sql',
+            "-- jardis-migration: 1\n-- state: draft\n\n" . $sql . "\n",
+        );
+    }
+
+    /** Package SQL plus the initial schema (parent/child with a foreign key). */
     private function seedProject(): void
     {
         $this->writeNested('vendor/jardisx/demo/resources/sql/sqlite.sql', 'CREATE TABLE IF NOT EXISTS pkg_tokens (id INTEGER);');
-        $this->writeNested(
-            '.jardis/D/S/B1/Schema.sqlite.sql',
+        $this->writeSchema(
+            'sqlite',
             'CREATE TABLE IF NOT EXISTS b1_parents (id INTEGER PRIMARY KEY);'
             . 'CREATE TABLE IF NOT EXISTS b1_children (id INTEGER PRIMARY KEY, parent_id INTEGER NOT NULL REFERENCES b1_parents (id));',
         );
-        $this->writeNested('.jardis/D/S/B1/Schema.mariadb.sql', 'CREATE TABLE foreign_b1 (id INTEGER) ENGINE=InnoDB;');
     }
 
     private function pdo(): PDO
@@ -110,9 +118,9 @@ final class DbResetTest extends TestCase
         return $this->scalar($pdo, 'SELECT COUNT(*) FROM ' . $table);
     }
 
-    private function reset(?PDO $pdo): int
+    private function reset(?PDO $pdo, bool $production = false): int
     {
-        return (new DbReset($this->out, $this->err))($this->root, $pdo);
+        return (new DbReset($this->out, $this->err))($this->root, $pdo, $production);
     }
 
     private function progress(): string
@@ -144,13 +152,13 @@ final class DbResetTest extends TestCase
 
         self::assertSame(0, $this->reset($pdo));
 
-        self::assertSame(['b1_children', 'b1_parents', 'pkg_tokens'], $this->tables($pdo));
+        self::assertSame(['b1_children', 'b1_parents', 'jardis_migration', 'pkg_tokens'], $this->tables($pdo));
         self::assertSame([], $this->tables($pdo, 'view'));
         self::assertSame(0, $this->rowCount($pdo, 'b1_parents'));
         self::assertSame(0, $this->rowCount($pdo, 'b1_children'));
         self::assertSame(0, $this->rowCount($pdo, 'pkg_tokens'));
         self::assertStringContainsString('dropped 4 table(s), 1 view(s)', $this->progress());
-        self::assertStringContainsString('imported 1 statement(s) from vendor/jardisx/demo/resources/sql/sqlite.sql', $this->progress());
+        self::assertStringContainsString('vendor/jardisx/demo/resources/sql/sqlite.sql: applied.', $this->progress());
         self::assertSame('', $this->errors());
     }
 
@@ -175,7 +183,7 @@ final class DbResetTest extends TestCase
 
         self::assertSame(0, $this->reset($pdo));
 
-        self::assertSame(['b1_children', 'b1_parents', 'pkg_tokens'], $this->tables($pdo));
+        self::assertSame(['b1_children', 'b1_parents', 'jardis_migration', 'pkg_tokens'], $this->tables($pdo));
         self::assertStringContainsString('dropped 0 table(s), 0 view(s)', $this->progress());
     }
 
@@ -224,73 +232,80 @@ final class DbResetTest extends TestCase
         self::assertSame('', $this->progress());
     }
 
-    public function testFailingSchemaImportIsReportedByDbImport(): void
+    public function testFailingMigrationAfterTheDropSaysThatTheDatabaseIsEmpty(): void
     {
-        $this->writeNested('.jardis/D/S/B1/Schema.sqlite.sql', 'CREATE TABLE broken (;');
+        $this->writeSchema('sqlite', 'CREATE TABLE broken (;');
         $pdo = $this->pdo();
         $pdo->exec('CREATE TABLE stray (id INTEGER)');
 
         self::assertSame(1, $this->reset($pdo));
-        self::assertStringContainsString('db:import: .jardis/D/S/B1/Schema.sqlite.sql: statement 1 failed', $this->errors());
-        self::assertSame([], $this->tables($pdo));
-        self::assertStringContainsString('db:reset: the database was emptied, the schema import did not complete', $this->errors());
+        self::assertStringContainsString('db:migrate: .jardis/.migrations/sqlite/0001_schema.sql', $this->errors());
+        self::assertNotContains('stray', $this->tables($pdo));
+        self::assertStringContainsString(
+            'db:reset: the database was emptied, the migration did not complete',
+            $this->errors(),
+        );
     }
 
-    public function testNoSchemaFailsBeforeAnyDrop(): void
+    /** @return array<string, array{\Closure(self): void, string, 2?: bool}> */
+    public static function refusals(): array
     {
-        // Only a foreign dialect and no package SQL: the import would find nothing.
-        $this->writeNested('.jardis/D/S/B1/Schema.mariadb.sql', 'CREATE TABLE foreign_b1 (id INTEGER) ENGINE=InnoDB;');
+        return [
+            'production' => [static fn (self $t) => $t->seedProject(), 'refused in production', true],
+            'nothing to run' => [static function (): void {
+            }, 'no schema found for driver "sqlite"'],
+            'schema without migrations' => [
+                static fn (self $t) => $t->writeNested('.jardis/D/S/B1/Schema.sqlite.sql', 'CREATE TABLE a (id INTEGER);'),
+                '.jardis/.migrations is missing',
+            ],
+            'file that breaks the format' => [
+                static fn (self $t) => $t->writeNested('.jardis/.migrations/sqlite/0001_schema.sql', 'CREATE TABLE a (id INTEGER);'),
+                'no blank line after the header',
+            ],
+            'SQL that cannot be split' => [
+                static fn (self $t) => $t->writeSchema('sqlite', "INSERT INTO a VALUES ('open);"),
+                '0001_schema.sql',
+            ],
+        ];
+    }
+
+    /** @param \Closure(self): void $arrange */
+    #[DataProvider('refusals')]
+    public function testRefusesBeforeAnyDropAndKeepsTheData(\Closure $arrange, string $message, bool $production = false): void
+    {
+        $arrange($this);
         $pdo = $this->pdo();
         $pdo->exec('CREATE TABLE precious (id INTEGER)');
         $pdo->exec('INSERT INTO precious VALUES (1)');
 
-        self::assertSame(1, $this->reset($pdo));
+        self::assertSame(1, $this->reset($pdo, $production));
 
-        self::assertStringContainsString('db:import: no schema found for driver "sqlite"', $this->errors());
+        self::assertStringContainsString($message, $this->errors());
+        self::assertStringStartsWith('db:reset: ', $this->errors());
         self::assertSame(['precious'], $this->tables($pdo));
         self::assertSame(1, $this->rowCount($pdo, 'precious'));
         self::assertSame('', $this->progress());
     }
 
-    public function testSchemaOutsideTheProjectFailsBeforeAnyDrop(): void
-    {
-        $outside = sys_get_temp_dir() . '/dbreset-outside-' . bin2hex(random_bytes(6)) . '.sql';
-        file_put_contents($outside, 'CREATE TABLE evil (id INTEGER);');
-        $this->writeNested('.jardis/D/S/B1/Schema.json', '{}');
-        symlink($outside, $this->root . '/.jardis/D/S/B1/Schema.sqlite.sql');
-        $pdo = $this->pdo();
-        $pdo->exec('CREATE TABLE precious (id INTEGER)');
-
-        try {
-            self::assertSame(1, $this->reset($pdo));
-        } finally {
-            unlink($outside);
-        }
-
-        self::assertStringContainsString('resolves outside the project', $this->errors());
-        self::assertSame(['precious'], $this->tables($pdo));
-    }
-
     public function testMysqlRestoresThePreviousForeignKeySwitchAndQuotesNames(): void
     {
-        $this->writeNested('.jardis/D/S/B1/Schema.mysql.sql', 'CREATE TABLE IF NOT EXISTS b1 (id INT);');
+        $this->writeSchema('mysql', 'CREATE TABLE IF NOT EXISTS b1 (id INT);');
         $pdo = new RecordingServerPdo('mysql');
 
-        self::assertSame(0, $this->reset($pdo));
+        self::assertSame(1, $this->reset($pdo)); // drops only: the recorder refuses the migration behind them
 
         self::assertSame([
             'SET FOREIGN_KEY_CHECKS = 0',
             'DROP TABLE IF EXISTS `we``ird`',
             'DROP VIEW IF EXISTS `v1`',
             'SET FOREIGN_KEY_CHECKS = 0', // previous value was 0: restored to 0, not forced to 1
-            'CREATE TABLE IF NOT EXISTS b1 (id INT)',
         ], $pdo->statements);
         self::assertStringContainsString('dropped 1 table(s), 1 view(s)', $this->progress());
     }
 
     public function testMysqlRestoresTheForeignKeySwitchWhenADropFails(): void
     {
-        $this->writeNested('.jardis/D/S/B1/Schema.mysql.sql', 'CREATE TABLE IF NOT EXISTS b1 (id INT);');
+        $this->writeSchema('mysql', 'CREATE TABLE IF NOT EXISTS b1 (id INT);');
         $pdo = new RecordingServerPdo('mysql', 'DROP TABLE');
 
         self::assertSame(1, $this->reset($pdo));
@@ -302,16 +317,15 @@ final class DbResetTest extends TestCase
 
     public function testPostgresDropsInOneTransactionWithoutCascadeAndRollsBackOnFailure(): void
     {
-        $this->writeNested('.jardis/D/S/B1/Schema.pgsql.sql', 'CREATE TABLE IF NOT EXISTS b1 (id INT);');
+        $this->writeSchema('postgres', 'CREATE TABLE IF NOT EXISTS b1 (id INT);');
         $ok = new RecordingServerPdo('pgsql');
-        self::assertSame(0, $this->reset($ok));
+        self::assertSame(1, $this->reset($ok)); // drops only: the recorder refuses the migration behind them
 
         self::assertSame([
             'BEGIN',
             'DROP VIEW IF EXISTS "pub"."v1"',
             'DROP TABLE IF EXISTS "pub"."we""ird"',
             'COMMIT',
-            'CREATE TABLE IF NOT EXISTS b1 (id INT)',
         ], $ok->statements);
         foreach ($ok->statements as $statement) {
             self::assertStringNotContainsStringIgnoringCase('CASCADE', $statement);

@@ -22,6 +22,7 @@
         "jardissupport/dbquery": "^1.4",
         "jardissupport/dotenv": "^1.0",
         "jardissupport/factory": "^1.1",
+        "jardissupport/migration": "^0.1",
         "jardissupport/repository": "^1.9.1",
         "jardissupport/response": "^4.7",
         "jardissupport/scheduling": "^1.2",

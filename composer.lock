@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7655ac6169b3eb3eaf140438e8bf8353",
+    "content-hash": "7a2c46b8dca7756c0cc34db7ac36a7bc",
     "packages": [
         {
             "name": "jardisadapter/cache",
@@ -1049,6 +1049,63 @@
                 "source": "https://github.com/jardisSupport/factory/tree/v1.1.1"
             },
             "time": "2026-12-05T21:25:40+00:00"
+        },
+        {
+            "name": "jardissupport/migration",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/jardisSupport/migration.git",
+                "reference": "ab49cb1c807c62f9c86a9ea5aa8d890721f3f318"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/jardisSupport/migration/zipball/ab49cb1c807c62f9c86a9ea5aa8d890721f3f318",
+                "reference": "ab49cb1c807c62f9c86a9ea5aa8d890721f3f318",
+                "shasum": ""
+            },
+            "require": {
+                "ext-pdo": "*",
+                "php": ">=8.3"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "2.2.3",
+                "phpunit/phpunit": "10.5.63",
+                "squizlabs/php_codesniffer": "3.13.6"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "JardisSupport\\Migration\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jardis Development",
+                    "email": "jardisDev@headgent.com"
+                }
+            ],
+            "description": "Runs the SQL migrations of a PHP application and its packages exactly once in MySQL, MariaDB, PostgreSQL and SQLite — version table, checksums, lock against parallel starts, adoption of existing databases, framework-free",
+            "homepage": "https://jardis.io",
+            "keywords": [
+                "Headgent",
+                "database",
+                "domain-driven-design",
+                "jardis",
+                "migration",
+                "php"
+            ],
+            "support": {
+                "docs": "https://docs.jardis.io/en/support/migration",
+                "email": "jardisDev@headgent.com",
+                "issues": "https://github.com/jardisSupport/migration/issues",
+                "source": "https://github.com/jardisSupport/migration/tree/v0.1.0"
+            },
+            "time": "2026-12-31T11:17:57+00:00"
         },
         {
             "name": "jardissupport/repository",

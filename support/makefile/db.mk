@@ -1,18 +1,21 @@
 <---database---->: ## -----------------------------------------------------------------------
 # One-off `run`, not `exec` — works without a running stack (SQLite default).
+# Runs the package SQL from vendor, then .jardis/.migrations of the connection's
+# dialect, each file exactly once.
+db-migrate: ## Run every migration that has not run yet (package SQL, then .jardis/.migrations); the data stays, safe to run again
+	$(DOCKER_COMPOSE) run --rm --no-deps phpcli php /app/bin/console db:migrate
+.PHONY: db-migrate
+
 # SCHEMA is a command-line variable, so make exports it to the recipe shell;
 # the recipe only ever reads it as "$${SCHEMA:-}" (double-quoted; the default keeps `bash -u` quiet when SCHEMA is unset), never splices
 # the make expansion into the command line.
-# Without SCHEMA: sets up the whole database (package SQL from vendor, then all
-# BC schemas under .jardis/ for the connection's driver).
-db-import: ## Set up the database (package SQL + all BC schemas); SCHEMA=<path relative to the project root> imports one file only
+db-import: ## The same as db-migrate; SCHEMA=<path relative to the project root> runs one SQL file only
 	$(DOCKER_COMPOSE) run --rm --no-deps -e SCHEMA phpcli php /app/bin/console db:import "$${SCHEMA:-}"
 .PHONY: db-import
 
 # Reset = drop every table and view of the project's own database, then exactly
-# `db-import` without SCHEMA. Deletes ALL DATA, no confirmation here: the caller decides.
-# Same one-off `run` form as db-import (SQLite default works without a stack).
-db-reset: ## Delete ALL DATA (drop every table and view), then set the database up again from the schema like db-import
+# `db-migrate`. Deletes ALL DATA, no confirmation here: the caller decides.
+db-reset: ## Delete ALL DATA (drop every table and view), then set the database up again like db-migrate; refused with APP_ENV=prod
 	$(DOCKER_COMPOSE) run --rm --no-deps phpcli php /app/bin/console db:reset
 .PHONY: db-reset
 
