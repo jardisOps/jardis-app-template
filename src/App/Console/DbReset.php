@@ -5,20 +5,22 @@ declare(strict_types=1);
 namespace App\Console;
 
 use JardisSupport\Contract\DbConnection\ConnectionPoolInterface;
+use JardisSupport\Migration\Data\Dialect;
+use JardisSupport\Migration\MigrationFiles;
 use PDO;
 
 /**
- * Empties the database the kernel resolved from ENV and sets it up again from the schema.
+ * Empties the database the kernel resolved from ENV and sets it up again from the migrations.
  *
  * `bin/console db:reset` drops every table and view of the connection's own database
  * (SQLite: the main database, MySQL/MariaDB: the current database, PostgreSQL: the
  * current schema — extension members and partitions of a dropped parent are left to
- * the database), then runs exactly `db:import` without argument (package SQL, then
- * all BC schemas — App\Console\DbImport, reused, not copied). ALL DATA IS LOST; there
- * is no confirmation — the caller decides.
+ * the database), then runs `db:migrate` (App\Console\DbMigrate, reused, not copied).
+ * ALL DATA IS LOST; there is no confirmation — the caller decides. In production it refuses.
  *
- * Nothing is dropped unless the import is certain to find a schema: driver and schema
- * discovery (App\Console\DbImport::canImportAll) are checked before the first DROP.
+ * Before the first DROP the driver, the project (DbMigrate::checkProject) and every migration
+ * file are checked: found, readable, in the right format. Whether the SQL runs shows only
+ * in the emptied database.
  *
  * Foreign keys: SQLite `PRAGMA foreign_keys` and MySQL `FOREIGN_KEY_CHECKS` are switched
  * off around the drops and set back to their previous value. PostgreSQL drops without
@@ -37,8 +39,12 @@ final class DbReset
     {
     }
 
-    public function __invoke(string $projectRoot, ConnectionPoolInterface|PDO|null $connection): int
+    public function __invoke(string $projectRoot, ConnectionPoolInterface|PDO|null $connection, bool $production): int
     {
+        if ($production) {
+            return $this->fail('refused in production (APP_ENV=prod), it deletes all data');
+        }
+
         if ($connection === null) {
             return $this->fail('no database configured (DB_DRIVER/DB_HOST)');
         }
@@ -60,9 +66,17 @@ final class DbReset
             return $this->fail(sprintf('driver "%s" is not supported (sqlite, mysql, pgsql)', $driver));
         }
 
-        $import = new DbImport($this->out, $this->err);
-        if (!$import->canImportAll($projectRoot, $driver)) {
-            return 1;
+        $migrate = new DbMigrate($this->out, $this->err);
+        try {
+            $migrate->checkProject($projectRoot);
+            $files = new MigrationFiles($projectRoot, Dialect::from($driver));
+            $migrations = $files->all();
+            array_map($files->statements(...), $migrations);
+        } catch (\Throwable $e) {
+            return $this->fail($e->getMessage());
+        }
+        if ($migrations === []) {
+            return $this->fail(sprintf('no schema found for driver "%s", nothing was dropped', $driver));
         }
 
         try {
@@ -78,9 +92,9 @@ final class DbReset
             $views,
         ));
 
-        $result = $import($projectRoot, '', $connection);
+        $result = $migrate($projectRoot, $pdo, $production);
         if ($result !== 0) {
-            $this->fail('the database was emptied, the schema import did not complete');
+            $this->fail('the database was emptied, the migration did not complete');
         }
 
         return $result;

@@ -15,6 +15,7 @@ use App\Console\AccessBackfill;
 use App\Console\CacheClean;
 use App\Console\ConsumeEvents;
 use App\Console\DbImport;
+use App\Console\DbMigrate;
 use App\Console\DbReset;
 use App\Console\SystemRun;
 use JardisCore\Kernel\Bootstrap\BuildDomainKernelFromEnv;
@@ -39,15 +40,21 @@ $app = is_file($bootstrap)
 
 $kernel = $app['kernel'];
 
+// The process environment comes first: with a .env the kernel only knows the
+// keys that file names, so an APP_ENV set outside of it would be missed.
+$production = (getenv('APP_ENV') ?: $kernel->env('app_env')) === 'prod';
+
 switch ($command) {
     case 'list':
         echo "Available commands:\n";
         echo "  list      this overview\n";
         echo "  kernel    which services the kernel resolved\n";
-        echo "  db:import [file]   no file: set up the whole database (package SQL, then all BC schemas);\n";
-        echo "                     file: run one SQL schema file (path relative to the project root)\n";
+        echo "  db:migrate         run every migration that has not run yet (package SQL from vendor, then\n";
+        echo "                     .jardis/.migrations); the rows stay; APP_ENV=prod refuses a draft schema\n";
+        echo "  db:import [file]   no file: the same as db:migrate;\n";
+        echo "                     file: run one SQL file (path relative to the project root)\n";
         echo "  db:reset           ALL DATA IS LOST: drop every table and view of the project's database, then\n";
-        echo "                     run db:import without argument (no confirmation)\n";
+        echo "                     run db:migrate (no confirmation; refused with APP_ENV=prod)\n";
         echo "  access:backfill    give every record of a protected table without an access entry its entry\n";
         echo "                     (src/Api/*/backfill.php); prints progress per page, then one line per table;\n";
         echo "                     exit 1 on a refused pass or a prelude answer of 400 and above, 2 on a setup error\n";
@@ -72,20 +79,27 @@ switch ($command) {
         }
         exit(0);
 
+    case 'db:migrate':
+        // Migrations over the kernel's own connection. Logic and exit codes: App\Console\DbMigrate.
+        if (isset($argv[2])) {
+            fwrite(STDERR, "db:migrate: takes no argument\n");
+            exit(1);
+        }
+        exit((new DbMigrate())($root, $kernel->dbConnection(), $production));
+
     case 'db:import':
-        // Schema over the kernel's own connection — no DB client binary, no
-        // second connection config. Logic and exit codes: App\Console\DbImport.
-        $file = $argv[2] ?? '';
-        exit((new DbImport())($root, $file, $kernel->dbConnection()));
+        // One SQL file over the kernel's own connection — no DB client binary, no second
+        // connection config; no file: db:migrate. Logic and exit codes: App\Console\DbImport.
+        exit((new DbImport())($root, $argv[2] ?? '', $kernel->dbConnection(), $production));
 
     case 'db:reset':
-        // Drops every table and view of the connection's own database, then the
-        // whole-database db:import. Logic and exit codes: App\Console\DbReset.
+        // Drops every table and view of the connection's own database, then db:migrate.
+        // Logic and exit codes: App\Console\DbReset.
         if (isset($argv[2])) {
             fwrite(STDERR, "db:reset: takes no argument\n");
             exit(1);
         }
-        exit((new DbReset())($root, $kernel->dbConnection()));
+        exit((new DbReset())($root, $kernel->dbConnection(), $production));
 
     case 'access:backfill':
         // The generated pass over the kernel of this console. Logic and exit
