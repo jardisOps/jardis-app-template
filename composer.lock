@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "30943721de781316666c78ea72830aba",
+    "content-hash": "8f811793e3f19a9554fdb4b1e755ba08",
     "packages": [
         {
             "name": "jardisadapter/cache",
@@ -78,16 +78,16 @@
         },
         {
             "name": "jardisadapter/dbconnection",
-            "version": "v1.5.0",
+            "version": "v1.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jardisAdapter/dbConnection.git",
-                "reference": "e97e06adffa966162505511c5eab72641f21a6c5"
+                "reference": "cc32294145f77d81f170df2c940a7b8ae5a70ae9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisAdapter/dbConnection/zipball/e97e06adffa966162505511c5eab72641f21a6c5",
-                "reference": "e97e06adffa966162505511c5eab72641f21a6c5",
+                "url": "https://api.github.com/repos/jardisAdapter/dbConnection/zipball/cc32294145f77d81f170df2c940a7b8ae5a70ae9",
+                "reference": "cc32294145f77d81f170df2c940a7b8ae5a70ae9",
                 "shasum": ""
             },
             "require": {
@@ -137,9 +137,9 @@
                 "docs": "https://docs.jardis.io/en/adapter/dbconnection",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisAdapter/dbConnection/issues",
-                "source": "https://github.com/jardisAdapter/dbConnection/tree/v1.5.0"
+                "source": "https://github.com/jardisAdapter/dbConnection/tree/v1.5.1"
             },
-            "time": "2026-11-26T18:48:44+00:00"
+            "time": "2026-12-07T14:11:00+00:00"
         },
         {
             "name": "jardisadapter/filesystem",
@@ -795,16 +795,16 @@
         },
         {
             "name": "jardissupport/data",
-            "version": "v1.7.1",
+            "version": "v1.7.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jardisSupport/data.git",
-                "reference": "54346721501a670f48d7ad5fba11af0490731f07"
+                "reference": "678da6b286484b34d4274a60b92c2e958a6843dc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisSupport/data/zipball/54346721501a670f48d7ad5fba11af0490731f07",
-                "reference": "54346721501a670f48d7ad5fba11af0490731f07",
+                "url": "https://api.github.com/repos/jardisSupport/data/zipball/678da6b286484b34d4274a60b92c2e958a6843dc",
+                "reference": "678da6b286484b34d4274a60b92c2e958a6843dc",
                 "shasum": ""
             },
             "require": {
@@ -856,9 +856,9 @@
                 "docs": "https://docs.jardis.io/en/support/data",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisSupport/data/issues",
-                "source": "https://github.com/jardisSupport/data/tree/v1.7.1"
+                "source": "https://github.com/jardisSupport/data/tree/v1.7.2"
             },
-            "time": "2026-11-27T18:05:33+00:00"
+            "time": "2027-01-01T10:57:14+00:00"
         },
         {
             "name": "jardissupport/dbquery",
