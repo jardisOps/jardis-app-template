@@ -135,15 +135,18 @@ with code 1 and a `db:migrate: …` message.
 
 | Command | What it does |
 |---|---|
-| `make db-migrate` | run what has not run yet, the data stays |
+| `make db-migrate` | run what has not run yet, the data stays; creates the empty tables of a changed draft again |
 | `make db-import` | the same, under the name deployments call |
 | `make db-import SCHEMA=<file>` | run one SQL file, without recording it |
 | `make db-reset` | delete ALL DATA, then `db-migrate` |
 
 **While the schema is a draft**, every change of the model rewrites
-`0001_schema.sql`. A database that already ran it is not altered: `db-migrate` and
-`db-import` stop and name `make db-reset`. Once the schema is fixed in the Builder,
-each change becomes a new file and the data stays.
+`0001_schema.sql`. If a database already ran it and no table has a row, `db-migrate` and
+`db-import` drop the tables and create them again. Any row stops them, also an event in
+the queue (processed ones count too) or a row in a table the new draft no longer has; the
+message names these tables and `make db-reset`. Only the version table and `cache` do not
+count. Once the schema is fixed in the Builder, each change becomes a new file and the
+data stays.
 
 **In production:**
 
