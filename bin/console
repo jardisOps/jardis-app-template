@@ -51,7 +51,8 @@ switch ($command) {
         echo "  list      this overview\n";
         echo "  kernel    which services the kernel resolved\n";
         echo "  db:migrate         run every migration that has not run yet (package SQL from vendor, then\n";
-        echo "                     .jardis/.migrations); the rows stay; APP_ENV=prod refuses a draft schema\n";
+        echo "                     .jardis/.migrations); the rows stay; APP_ENV=prod refuses a draft schema;\n";
+        echo "                     a changed draft is set up again when no table has a row\n";
         echo "  db:import [file]   no file: the same as db:migrate;\n";
         echo "                     file: run one SQL file (path relative to the project root)\n";
         echo "  db:reset           ALL DATA IS LOST: drop every table and view of the project's database, then\n";
