@@ -4,8 +4,8 @@ start: ## Start the stack (web + app + COMPOSE_PROFILES from .env) and wait unti
 	@echo "✓ http://localhost:$(HTTP_PORT)"
 .PHONY: start
 
-start-full: ## Start the stack including db (MariaDB), cache and mail
-	$(DOCKER_COMPOSE) --profile db-mariadb --profile cache --profile mail up -d --wait
+start-full: ## Start the stack including db (PostgreSQL), cache and mail
+	$(DOCKER_COMPOSE) --profile db-postgres --profile cache --profile mail up -d --wait
 	@echo "✓ http://localhost:$(HTTP_PORT)   mail: http://localhost:$(MAILPIT_UI_PORT)"
 .PHONY: start-full
 

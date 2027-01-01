@@ -1,5 +1,6 @@
 <---database---->: ## -----------------------------------------------------------------------
-# One-off `run`, not `exec` — works without a running stack (SQLite default).
+# One-off `run`, not `exec` — but a server database (delivered: PostgreSQL) must
+# run, see `make start`; only SQLite works without the stack.
 # Runs the package SQL from vendor, then .jardis/.migrations of the connection's
 # dialect, each file exactly once.
 db-migrate: ## Run every migration that has not run yet (package SQL, then .jardis/.migrations); the data stays, safe to run again

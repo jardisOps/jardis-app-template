@@ -21,7 +21,8 @@ republish — real projects pin the immutable `:8.3-<date>` twin in `.env`.
 
 ```sh
 make install     # composer install in the phpcli container
-make start       # web + app — http://localhost:8080
+make start       # web, app, PostgreSQL, Mailpit — http://localhost:8080
+make db-migrate  # creates the tables; needs the running stack
 make console ARGS=kernel   # which services the kernel resolved
 make stop
 ```
@@ -40,14 +41,21 @@ The kernel's DotEnv would load such a file on top of `.env`, `make` and
 rejects it.
 In PHPStorm, point the run configuration's EnvFile at `<root>/.env`.
 
-The delivered state runs on SQLite and needs no database container. That is
-possible because the Jardis kernel treats every adapter as optional: an unset
-ENV means the kernel carries `null` for that service instead of failing.
+The delivered state runs without configuration on two containers beside web and
+app: PostgreSQL, which also carries the queue and the cache (no Redis, no
+RabbitMQ), and Mailpit, which catches every mail (UI on `MAILPIT_UI_PORT`,
+http://localhost:8025).
 
 Booting is lazy (kernel 2.7, dbconnection 1.4): the kernel opens no connection
-and no file while it is built — the SQLite file `var/app.sqlite` is created by
-the first database access, not by starting the app. A request that never
-touches the database leaves `var/` untouched.
+while it is built, so the app starts before the tables exist. Until
+`make db-migrate` has run, the cache table misses without an error; publishing
+an event or reading a table fails.
+
+Without a container: empty `COMPOSE_PROFILES`, activate the SQLite pair of the
+`database` block instead of the PostgreSQL lines (the file `var/app.sqlite` is
+created by the first database access) and comment out the `mail` block. The Jardis
+kernel treats every adapter as optional: an unset ENV means the kernel carries
+`null` for that service instead of failing.
 
 ## Opt-in services
 
@@ -90,7 +98,7 @@ Redis: "PostgreSQL without Redis" below.
 The classic shortcut still works:
 
 ```sh
-make start-full  # adds db (MariaDB), cache (Redis) and mail (Mailpit)
+make start-full  # db (PostgreSQL), cache (Redis) and mail (Mailpit)
 ```
 
 Before a release of the template itself, `make profiles-check` probes every
@@ -103,7 +111,8 @@ runs the real `WORKER_COMMAND` once and therefore needs a prior
 
 Table creation is not done by the kernel (Säule 1) — one command brings the
 database up to date over the project's own DB connection (`DB_*` from `.env`, no
-DB client binary needed). The database itself must exist already:
+DB client binary needed). The database itself must exist already, a server
+database must be running (`make start`):
 
 ```sh
 make db-migrate
@@ -193,12 +202,12 @@ pass a `group` option to `messaging()->consume()`; it is created with the rest.
 
 ## PostgreSQL without Redis
 
-Queue and cache run on one PostgreSQL, no Redis container. Three steps:
+Queue and cache run on one PostgreSQL, no Redis container. This is the delivered
+state; a project that was set up otherwise gets there in three steps:
 
 1. Profile: `COMPOSE_PROFILES=db-postgres` (host `db`, port 5432).
-2. `.env`: replace the SQLite pair `DB_DRIVER=sqlite` / `DB_PATH=...` by the
-   commented lines of the `database` block and uncomment the two other
-   switch points. All keys exist in `.env.example`; none is new:
+2. `.env`: activate the PostgreSQL lines of the `database` block instead of the
+   active ones and the two other switch points:
 
    ```sh
    DB_DRIVER=pgsql
@@ -322,7 +331,8 @@ keys in the `stack` and `app` blocks are named by the image entrypoint
 (`php-image-builder`, `src/shared/entrypoint/lib-phpini.sh`).
 
 `.env.example` is a copy of those key sets with this template's own delivery
-state (SQLite active, everything else commented out) and its own default
+state (PostgreSQL, queue and cache on it, Mailpit; everything else commented
+out) and its own default
 values — never a second, independently maintained list.
 
 `bin/sync-env-from-kernel.sh --check` compares, **block by block**, against
@@ -430,15 +440,16 @@ the table stays empty.
 
 `jardisadapter/messaging` (the queue behind `messaging()`, and the loop of the
 event worker) and `jardisadapter/cache` (the layers behind `cache()`) are
-preinstalled too. The other `jardisadapter/*` packages (`eventdispatcher`,
-`logger`, `mailer`) are optional and NOT preinstalled, matching
+preinstalled too, and so is `jardisadapter/mailer`, which sends to Mailpit in the
+delivered state. The other `jardisadapter/*` packages (`eventdispatcher`,
+`logger`) are optional and NOT preinstalled, matching
 "every adapter degrades to `null` when unconfigured" above. When a stack selection
 needs one, install it in the phpcli container — works even with the stack
 stopped:
 
 ```sh
 make composer-require PACKAGE=jardisadapter/logger
-make composer-require PACKAGE=jardisadapter/mailer VERSION=^1.2
+make composer-require PACKAGE=jardisadapter/eventdispatcher VERSION=^1.0
 ```
 
 `PACKAGE` is required (the target fails fast without it); `VERSION` is an

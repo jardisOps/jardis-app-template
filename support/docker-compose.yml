@@ -5,10 +5,10 @@
 # project root without -f. Relative paths below resolve against THIS file's
 # directory, hence the leading ../ on every mount.
 #
-# The default stack is web + app only. It runs against SQLite and needs no
-# further container; every other service is an opt-in profile. That is
-# possible because the Jardis kernel degrades every unconfigured service to
-# null instead of failing.
+# The delivered stack is web + app plus the profiles db-postgres and mail.
+# Only web + app always run (then on SQLite); every other service is an opt-in
+# profile. That is possible because the Jardis kernel degrades every
+# unconfigured service to null instead of failing.
 #
 # Profiles are selected declaratively via COMPOSE_PROFILES in the root .env —
 # one comma-separated line, no YAML editing. `db-mariadb` and `db-postgres`
