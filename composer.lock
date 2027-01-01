@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ccda7dea90d4916227a0c5641f3e2979",
+    "content-hash": "2986e9a3d811dbadcc9459a08c21651f",
     "packages": [
         {
             "name": "jardisadapter/cache",
@@ -273,6 +273,70 @@
                 "source": "https://github.com/jardisAdapter/http/tree/v1.1.0"
             },
             "time": "2026-11-13T16:22:58+00:00"
+        },
+        {
+            "name": "jardisadapter/mailer",
+            "version": "v1.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/jardisAdapter/mailer.git",
+                "reference": "7e6e384e03c5ab58dbabec1d48efa0060ce2aba7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/jardisAdapter/mailer/zipball/7e6e384e03c5ab58dbabec1d48efa0060ce2aba7",
+                "reference": "7e6e384e03c5ab58dbabec1d48efa0060ce2aba7",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "ext-openssl": "*",
+                "jardissupport/contracts": "^2.19",
+                "php": ">=8.2"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "2.1.56",
+                "phpunit/phpunit": "10.5.63",
+                "squizlabs/php_codesniffer": "3.13.6"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "JardisAdapter\\Mailer\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jardis Development",
+                    "email": "jardisDev@headgent.com"
+                }
+            ],
+            "description": "SMTP mail client with STARTTLS, authentication, HTML and plain text support, attachments, and retry with exponential backoff; a building block of the open-source foundation that Jardis-generated DDD code runs on",
+            "homepage": "https://jardis.io",
+            "keywords": [
+                "Headgent",
+                "STARTTLS",
+                "domain-driven-design",
+                "email",
+                "hexagonal-architecture",
+                "jardis",
+                "mail",
+                "mailer",
+                "php",
+                "smtp",
+                "transactional-email"
+            ],
+            "support": {
+                "docs": "https://docs.jardis.io/en/adapter/mailer",
+                "email": "jardisDev@headgent.com",
+                "issues": "https://github.com/jardisAdapter/mailer/issues",
+                "source": "https://github.com/jardisAdapter/mailer/tree/v1.1.0"
+            },
+            "time": "2026-11-13T16:25:11+00:00"
         },
         {
             "name": "jardisadapter/messaging",

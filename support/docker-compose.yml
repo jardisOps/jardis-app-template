@@ -5,10 +5,10 @@
 # project root without -f. Relative paths below resolve against THIS file's
 # directory, hence the leading ../ on every mount.
 #
-# The default stack is web + app only. It runs against SQLite and needs no
-# further container; every other service is an opt-in profile. That is
-# possible because the Jardis kernel degrades every unconfigured service to
-# null instead of failing.
+# The delivered stack is web + app plus the profiles db-postgres and mail.
+# Only web + app always run (then on SQLite); every other service is an opt-in
+# profile. That is possible because the Jardis kernel degrades every
+# unconfigured service to null instead of failing.
 #
 # Profiles are selected declaratively via COMPOSE_PROFILES in the root .env —
 # one comma-separated line, no YAML editing. `db-mariadb` and `db-postgres`
@@ -103,17 +103,25 @@ services:
       - ./php/60-upload.ini:/usr/local/etc/php/conf.d/60-upload.ini:ro
 
   # --- opt-in: long-running worker ------------------------------------------
-  # A supervised consumer/worker process on the cli image. Only useful once
-  # the domain provides a long-running command — set WORKER_COMMAND in the
-  # root .env. It restarts on exit, which is what a real consumer wants.
+  # A supervised consumer/worker process on the cli image, by default the event
+  # worker (WORKER_COMMAND in the root .env). It restarts on exit: that is also
+  # how it gets new code, see README "Event worker".
   worker:
     image: ${DOCKER_HUB:-headgent}/${PHP_IMAGE_CLI:-phpcli}:${PHP_VERSION:-8.3}
     container_name: ${COMPOSE_PROJECT_NAME:-jardis-app}-worker
     profiles: [worker]
     networks: [app-network]
     environment: *php-env
-    command: php /app/bin/console ${WORKER_COMMAND:-list}
+    command: php /app/bin/console ${WORKER_COMMAND:-events:consume}
     restart: unless-stopped
+    # Waits for the database whose profile is on; never starts another one.
+    depends_on:
+      db-mariadb:
+        condition: service_healthy
+        required: false
+      db-postgres:
+        condition: service_healthy
+        required: false
     volumes:
       - ../:/app
       - ./php/60-upload.ini:/usr/local/etc/php/conf.d/60-upload.ini:ro

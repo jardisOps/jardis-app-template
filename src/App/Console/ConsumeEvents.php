@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace App\Console;
 
 use App\FindEventRouter;
+use Closure;
 use JardisAdapter\Messaging\Handler\CallbackHandler;
 use JardisSupport\Contract\Kernel\DomainKernelInterface;
+use JardisSupport\Contract\Kernel\DomainResponseInterface;
+use JardisSupport\Contract\Messaging\Exception\ConsumerException;
+use JardisSupport\Contract\Messaging\MessagingServiceInterface;
+use JardisSupport\Response\Data\DomainEventEnvelope;
 use JardisSupport\Response\Exception\NoDomainEventEnvelopeException;
 use JardisSupport\Response\Handler\Event\PublishDomainEvents;
 use JardisSupport\Response\Handler\Event\ReadDomainEventEnvelope;
@@ -36,19 +41,30 @@ use RuntimeException;
  *   ends the loop with exit 1.
  * There is no session: the tenant comes from the envelope and the domain checks no right.
  *
- * Exit codes: 0 after a stop signal, or (rabbitmq, redis) after `false` from the
- * callback; 1 when the loop itself fails (e.g. database down; rabbitmq/redis: an
- * exception of the router) — the container restarts; 2 for a setup error (no kernel,
- * no domain event, no messaging).
+ * A project that is not ready is no error: without a domain event, or while the event
+ * table is missing, the command says so once and waits. It asks for the table again
+ * every second; a domain event comes with new code.
+ *
+ * New code: with a {@see WatchLoadedFiles} the command ends after the current message
+ * once a loaded file or the env file changed, and the container restarts it.
+ * `bin/console` gives one unless APP_ENV=prod.
+ *
+ * Exit codes: 0 after a stop signal or a changed file, or (rabbitmq, redis) after
+ * `false` from the callback; 1 when the loop itself fails (e.g. database down;
+ * rabbitmq/redis: an exception of the router) — the container restarts; 2 for a setup
+ * error (no kernel, no messaging, more than one event router).
  */
 final class ConsumeEvents
 {
+    private readonly WorkerSignals $signals;
+
     /**
-     * @param resource $out receives the start and stop line
+     * @param resource $out receives the start, wait and stop line
      * @param resource $err receives every failure message
      */
-    public function __construct(private $out = STDOUT, private $err = STDERR)
+    public function __construct(private $out = STDOUT, private $err = STDERR, ?WatchLoadedFiles $watch = null)
     {
+        $this->signals = new WorkerSignals($watch === null ? null : $watch(...));
     }
 
     /**
@@ -66,13 +82,6 @@ final class ConsumeEvents
         } catch (RuntimeException $e) {
             return $this->fail($e->getMessage(), 2);
         }
-        if ($source === null) {
-            return $this->fail(
-                'no domain event: no domain offers events() (the domain declares no domain event, or is not built yet)',
-                2,
-            );
-        }
-
         $messaging = $kernel->messaging();
         if ($messaging === null) {
             return $this->fail(
@@ -81,6 +90,30 @@ final class ConsumeEvents
             );
         }
 
+        try {
+            return $source === null ? $this->waitForADomainEvent() : $this->consume($source, $messaging, $kernel);
+        } finally {
+            $this->signals->release();
+        }
+    }
+
+    private function waitForADomainEvent(): int
+    {
+        $this->signals->listen(static function (): void {
+        });
+        $this->say('no domain event yet, waiting until the domain is built and declares one');
+        while (!$this->signals->ended()) {
+            $this->signals->pause();
+        }
+
+        return $this->ended();
+    }
+
+    /**
+     * @param array{topic: string, router: Closure(DomainEventEnvelope): DomainResponseInterface} $source
+     */
+    private function consume(array $source, MessagingServiceInterface $messaging, DomainKernelInterface $kernel): int
+    {
         $topic = $source['topic'];
         $router = $source['router'];
         $read = new ReadDomainEventEnvelope();
@@ -100,17 +133,49 @@ final class ConsumeEvents
             },
         );
 
-        fwrite($this->out, sprintf("events: consuming topic '%s'\n", $topic));
+        $this->say(sprintf("consuming topic '%s'", $topic));
 
-        try {
-            $messaging->consume($topic, $handler);
-        } catch (\Throwable $e) {
-            return $this->fail(sprintf('%s: %s', $e::class, $e->getMessage()), 1);
-        }
+        $waiting = false;
+        do {
+            $this->signals->listen(static fn () => $messaging->getConsumer()->stop());
+            try {
+                $messaging->consume($topic, $handler);
+                break;
+            } catch (\Throwable $e) {
+                if (!$this->isMissingTable($e)) {
+                    return $this->fail(sprintf('%s: %s', $e::class, $e->getMessage()), 1);
+                }
+            }
+            if (!$waiting) {
+                $this->say('the event table is missing, waiting until `make db-migrate` has created it');
+                $waiting = true;
+            }
+            // Again: the consumer has put handlers in their place that stop only itself.
+            $this->signals->listen(static function (): void {
+            });
+            $this->signals->pause();
+        } while (!$this->signals->ended());
 
-        fwrite($this->out, "events: stopped\n");
+        return $this->ended();
+    }
+
+    /** The consumer keeps only the text of the database error: PostgreSQL, MySQL/MariaDB, SQLite. */
+    private function isMissingTable(\Throwable $e): bool
+    {
+        return $e instanceof ConsumerException
+            && preg_match('/SQLSTATE\[(42P01|42S02)\]|no such table/', $e->getMessage()) === 1;
+    }
+
+    private function ended(): int
+    {
+        $this->say($this->signals->outdated() ? 'code or settings changed, ending for a restart' : 'stopped');
 
         return 0;
+    }
+
+    private function say(string $message): void
+    {
+        fwrite($this->out, 'events: ' . $message . "\n");
     }
 
     private function fail(string $message, int $code): int
