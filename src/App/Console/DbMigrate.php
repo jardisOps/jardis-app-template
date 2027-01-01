@@ -6,6 +6,7 @@ namespace App\Console;
 
 use FilesystemIterator;
 use JardisSupport\Contract\DbConnection\ConnectionPoolInterface;
+use JardisSupport\Migration\Exception\MigrationRefused;
 use JardisSupport\Migration\Migration;
 use PDO;
 use RecursiveDirectoryIterator;
@@ -19,7 +20,8 @@ use SplFileInfo;
  * `bin/console db:migrate` hands the project to `jardissupport/migration`: first the SQL of the
  * installed Jardis packages, then `.jardis/.migrations/<dialect>/`. Finding and checking the files,
  * the refusal of a draft in production, the version table and the lock are the package's job; its
- * messages are printed as they are. The rows stay, a second run does nothing.
+ * messages are printed as they are. The rows stay, a second run does nothing. The one refusal this
+ * command answers itself is a changed draft in a database without rows, see App\Console\RebuildDraft.
  *
  * The package treats a project without `.jardis/.migrations` as one without tables. checkProject()
  * stops where that cannot be true, before the database is touched.
@@ -53,7 +55,20 @@ final class DbMigrate
 
         try {
             $this->checkProject($projectRoot);
-            $result = (new Migration($projectRoot, $pdo, $production, $report))->run();
+            $migration = new Migration($projectRoot, $pdo, $production, $report);
+            try {
+                $result = $migration->run();
+            } catch (MigrationRefused $refusal) {
+                if ($production) {
+                    throw $refusal;
+                }
+                $draft = (new RebuildDraft($projectRoot, $pdo))($refusal);
+                $result = $migration->run();
+                $report(sprintf(
+                    '%s: the draft has changed, all tables were empty and have been created again.',
+                    $draft,
+                ));
+            }
         } catch (\Throwable $e) {
             return $this->fail($e->getMessage());
         }

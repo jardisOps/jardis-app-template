@@ -18,6 +18,7 @@ use App\Console\DbImport;
 use App\Console\DbMigrate;
 use App\Console\DbReset;
 use App\Console\SystemRun;
+use App\Console\WatchLoadedFiles;
 use JardisCore\Kernel\Bootstrap\BuildDomainKernelFromEnv;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
@@ -50,7 +51,8 @@ switch ($command) {
         echo "  list      this overview\n";
         echo "  kernel    which services the kernel resolved\n";
         echo "  db:migrate         run every migration that has not run yet (package SQL from vendor, then\n";
-        echo "                     .jardis/.migrations); the rows stay; APP_ENV=prod refuses a draft schema\n";
+        echo "                     .jardis/.migrations); the rows stay; APP_ENV=prod refuses a draft schema;\n";
+        echo "                     a changed draft is set up again when no table has a row\n";
         echo "  db:import [file]   no file: the same as db:migrate;\n";
         echo "                     file: run one SQL file (path relative to the project root)\n";
         echo "  db:reset           ALL DATA IS LOST: drop every table and view of the project's database, then\n";
@@ -63,7 +65,8 @@ switch ($command) {
         echo "            prints status and body, exit 1 on a refused run or a status of 400 and above\n";
         echo "  events:consume\n";
         echo "            event worker: hands the domain events of the domain's topic to its event router until\n";
-        echo "            SIGTERM/SIGINT (exit 0); exit 2 without a domain event or without messaging\n";
+        echo "            SIGTERM/SIGINT or, unless APP_ENV=prod, a change of its code or .env (exit 0);\n";
+        echo "            waits while there is no domain event or no event table; exit 2 without messaging\n";
         echo "  cache:clean\n";
         echo "            deletes the expired entries of the database layer of the kernel cache (CACHE_LAYERS with db);\n";
         echo "            exit 1 when a database layer fails, 2 without a cache or without a database layer\n";
@@ -108,12 +111,14 @@ switch ($command) {
 
     case 'events:consume':
         // The event worker over the kernel and the domain facade of this console. Logic
-        // and exit codes: App\Console\ConsumeEvents.
+        // and exit codes: App\Console\ConsumeEvents. Outside of production it ends when its
+        // code or settings changed, and the container restarts it.
         if (isset($argv[2])) {
             fwrite(STDERR, "events:consume: takes no argument\n");
             exit(1);
         }
-        exit((new ConsumeEvents())($app));
+        $watch = $production ? null : new WatchLoadedFiles([$root . '/.env', $bootstrap]);
+        exit((new ConsumeEvents(watch: $watch))($app));
 
     case 'cache:clean':
         // Calls CacheDatabase::cleanExpired() of every database layer of the kernel cache. Logic and

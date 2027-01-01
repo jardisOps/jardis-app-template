@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\App\Console;
 
 use App\Console\ConsumeEvents;
+use App\Console\WatchLoadedFiles;
 use JardisAdapter\Messaging\Config\DatabaseTransportOptions;
 use JardisAdapter\Messaging\Factory\ConnectionFactory;
 use JardisAdapter\Messaging\Factory\ConsumerFactory;
@@ -38,6 +39,8 @@ use Tests\Unit\App\Fixture\StandInEventRouter;
  */
 final class ConsumeEventsTest extends TestCase
 {
+    private const SQLITE_SCHEMA = __DIR__ . '/../../../../vendor/jardisadapter/messaging/resources/sql/sqlite.sql';
+
     /** @var resource */
     private $out;
 
@@ -250,20 +253,127 @@ final class ConsumeEventsTest extends TestCase
         self::assertStringContainsString('does not provide a kernel', $this->text($this->err));
     }
 
-    public function testWithoutADomainEventItIsASetupError(): void
+    /** A new project: nothing to consume yet is no error; the domain that declares an event comes with new code. */
+    public function testWithoutADomainEventItWaitsUntilTheCodeChanges(): void
     {
         $messaging = new FakeMessaging();
+        $bootstrap = sys_get_temp_dir() . '/consume-events-' . bin2hex(random_bytes(6));
+        $watch = new WatchLoadedFiles([$bootstrap]);
+        $this->inBackground('touch ' . escapeshellarg($bootstrap));
 
-        $exit = $this->runWorker(['kernel' => $this->kernel($messaging), 'shop' => new \stdClass()]);
+        try {
+            $exit = (new ConsumeEvents($this->out, $this->err, $watch))(
+                ['kernel' => $this->kernel($messaging), 'shop' => new \stdClass()],
+            );
+        } finally {
+            @unlink($bootstrap);
+        }
 
-        self::assertSame(2, $exit);
-        self::assertStringContainsString('no domain event', $this->text($this->err));
+        self::assertSame(0, $exit);
+        self::assertSame('', $this->text($this->err));
+        self::assertSame(
+            "events: no domain event yet, waiting until the domain is built and declares one\n"
+            . "events: code or settings changed, ending for a restart\n",
+            $this->text($this->out),
+        );
         self::assertNull($messaging->consumedTopic);
+    }
+
+    /** PHP is process 1 in the container: without a handler of its own the stop would take the 10 seconds to the kill. */
+    public function testAStopSignalEndsTheWaitAtOnce(): void
+    {
+        $this->inBackground('kill -TERM ' . getmypid());
+        $start = microtime(true);
+
+        $exit = $this->runWorker(['kernel' => $this->kernel(new FakeMessaging()), 'shop' => new \stdClass()]);
+
+        self::assertSame(0, $exit);
+        self::assertStringEndsWith("events: stopped\n", $this->text($this->out));
+        self::assertLessThan(2.0, microtime(true) - $start);
+    }
+
+    /** Against the real database transport: its error text is what the command recognises. */
+    public function testWithoutTheEventTableItWaitsAndThenHandlesTheFirstEvent(): void
+    {
+        $file = sys_get_temp_dir() . '/consume-events-' . bin2hex(random_bytes(6)) . '.sqlite';
+        $consumer = $this->databaseConsumer(new PDO('sqlite:' . $file));
+        StandInEventRouter::$behaviour = function (DomainEventEnvelope $e) use ($consumer): DomainResponseInterface {
+            $consumer->stop();
+
+            return $this->answer(ResponseStatus::Success);
+        };
+        $migrateAndPublish = sprintf(
+            '$pdo = new PDO(%s); $pdo->exec(file_get_contents(%s));'
+            . '$pdo->prepare("INSERT INTO domain_events (topic, payload, created_at) VALUES (?, ?, 0)")->execute([%s, %s]);',
+            var_export('sqlite:' . $file, true),
+            var_export(self::SQLITE_SCHEMA, true),
+            var_export('shop.events', true),
+            var_export(json_encode($this->envelope(), JSON_THROW_ON_ERROR), true),
+        );
+        $this->inBackground(PHP_BINARY . ' -r ' . escapeshellarg($migrateAndPublish));
+
+        try {
+            $exit = $this->runWorker([
+                'kernel' => $this->kernel(new MessagingService(
+                    publisherFactory: static fn () => throw new \LogicException('not used'),
+                    consumerFactory: static fn () => $consumer,
+                )),
+                'shop' => new StandInDomain(),
+            ]);
+        } finally {
+            @unlink($file);
+        }
+
+        self::assertSame(0, $exit, $this->text($this->err));
+        self::assertCount(1, StandInEventRouter::$seen);
+        self::assertSame(1, substr_count($this->text($this->out), 'make db-migrate'), 'said once, not every second');
+    }
+
+    /** New code after a build: the running loop ends by itself, the container starts the command again. */
+    public function testARunningLoopEndsWhenAWatchedFileChanges(): void
+    {
+        $pdo = new PDO('sqlite::memory:');
+        $pdo->exec((string) file_get_contents(self::SQLITE_SCHEMA));
+        $consumer = $this->databaseConsumer($pdo);
+        $file = (string) tempnam(sys_get_temp_dir(), 'consume-events-');
+        $watch = new WatchLoadedFiles([$file]);
+        $this->inBackground('touch -t 203001010000 ' . escapeshellarg($file));
+
+        try {
+            $exit = (new ConsumeEvents($this->out, $this->err, $watch))([
+                'kernel' => $this->kernel(new MessagingService(
+                    publisherFactory: static fn () => throw new \LogicException('not used'),
+                    consumerFactory: static fn () => $consumer,
+                )),
+                'shop' => new StandInDomain(),
+            ]);
+        } finally {
+            unlink($file);
+        }
+
+        self::assertSame(0, $exit, $this->text($this->err));
+        self::assertStringEndsWith("code or settings changed, ending for a restart\n", $this->text($this->out));
+    }
+
+    private function databaseConsumer(PDO $pdo): MessageConsumer
+    {
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+        return new MessageConsumer((new ConsumerFactory())->database(
+            (new ConnectionFactory())->fromPdo($pdo),
+            new DatabaseTransportOptions(pollingIntervalMs: 50),
+        ));
+    }
+
+    /** Runs a shell command shortly after the command under test has started to wait. */
+    private function inBackground(string $command): void
+    {
+        exec('(sleep 0.5; ' . $command . ') > /dev/null 2>&1 &');
     }
 
     public function testWithoutMessagingItIsASetupError(): void
     {
-        $exit = $this->runWorker(['kernel' => $this->kernel(null), 'shop' => new StandInDomain()]);
+        $exit = $this->runWorker(['kernel' => $this->kernel(null), 'shop' => new \stdClass()]);
 
         self::assertSame(2, $exit);
         self::assertStringContainsString('no messaging', $this->text($this->err));

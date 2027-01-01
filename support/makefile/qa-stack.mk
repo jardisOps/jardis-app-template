@@ -3,7 +3,7 @@
 # - the integration-test help text named tests/fixtures/<provider>/, which does
 #   not exist here — and a template passes every wrong line on to the projects
 #   derived from it. It names `make start`, which brings up the services this
-#   project selects in COMPOSE_PROFILES; start-full always adds MariaDB.
+#   project selects in COMPOSE_PROFILES; start-full always adds PostgreSQL and Redis.
 # - `make qa` runs all checks in one go.
 # - phpunit and integration-test take FILTER=, and a run without a single test
 #   fails (--fail-on-empty-test-suite covers a filter without a match, too).

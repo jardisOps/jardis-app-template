@@ -179,6 +179,82 @@ final class DbMigrateTest extends TestCase
         self::assertStringContainsString($message, $errors);
     }
 
+    /** A changed draft in a database that ran the old one; the cache table stands for what may be lost. */
+    private function databaseWithOldDraft(string $state = 'draft'): PDO
+    {
+        $this->write('vendor/jardisadapter/cache/resources/sql/sqlite.sql', 'CREATE TABLE cache (cache_key TEXT);');
+        $this->write('vendor/jardisx/queue/resources/sql/sqlite.sql', 'CREATE TABLE domain_events (id INTEGER);');
+        $old = str_replace('CREATE TABLE contact', "CREATE TABLE dropped (id INTEGER);\nCREATE TABLE contact", self::DRAFT);
+        $this->write(self::SCHEMA, $old);
+        $pdo = $this->pdo();
+        self::assertSame(0, $this->migrate($pdo));
+        $pdo->exec("INSERT INTO cache VALUES ('k')");
+        $this->write(self::SCHEMA, str_replace(
+            ['state: draft', 'contact (id INTEGER)'],
+            ['state: ' . $state, 'contact (id INTEGER, email TEXT)'],
+            self::DRAFT,
+        ));
+        ftruncate($this->out, 0);
+
+        return $pdo;
+    }
+
+    public function testChangedDraftIsCreatedAgainWhenAllTablesAreEmpty(): void
+    {
+        $pdo = $this->databaseWithOldDraft();
+
+        self::assertSame(0, $this->migrate($pdo), $this->read($this->err));
+
+        $pdo->exec("INSERT INTO contact (id, email) VALUES (1, 'a@b.c')");
+        self::assertSame([['id' => 1, 'email' => 'a@b.c']], $this->contacts($pdo));
+        self::assertStringContainsString(
+            self::SCHEMA . ": the draft has changed, all tables were empty and have been created again.\n",
+            $this->read($this->out),
+        );
+        self::assertSame('', $this->read($this->err));
+        self::assertSame(0, $this->migrate($pdo));
+        self::assertCount(1, $this->contacts($pdo));
+    }
+
+    /** @return array<string, array{string, string|null, 2?: string, 3?: bool}> table with a row, hint, state, production */
+    public static function keptDatabases(): array
+    {
+        return [
+            'row in a table of the application' => ['contact', 'Tables with rows: contact.'],
+            'event in the queue' => ['domain_events', 'Tables with rows: domain_events.'],
+            'row in a table the new draft no longer has' => ['dropped', 'Tables with rows: dropped.'],
+            'fixed schema, all tables empty' => ['cache', null, 'fixed'],
+            'production, all tables empty' => ['cache', null, 'draft', true],
+        ];
+    }
+
+    #[DataProvider('keptDatabases')]
+    public function testChangedSchemaStopsAndKeepsTheTables(
+        string $table,
+        ?string $hint,
+        string $state = 'draft',
+        bool $production = false,
+    ): void {
+        $pdo = $this->databaseWithOldDraft($state);
+        $pdo->exec('INSERT INTO ' . $table . ' VALUES (7)');
+
+        self::assertSame(1, $this->migrate($pdo, $production));
+
+        $statement = $pdo->query('SELECT COUNT(*) FROM ' . $table . ' WHERE ' . ($table === 'cache' ? 'cache_key' : 'id') . " = '7'");
+        self::assertNotFalse($statement);
+        self::assertSame(1, (int) $statement->fetchColumn());
+        self::assertSame('', $this->read($this->out));
+        $errors = $this->read($this->err);
+        self::assertStringContainsString($production ? 'still a draft' : 'was changed afterwards', $errors);
+        if ($hint === null) {
+            self::assertStringNotContainsString('Tables with rows', $errors);
+
+            return;
+        }
+        self::assertStringContainsString('make db-reset', $errors);
+        self::assertStringContainsString($hint, $errors);
+    }
+
     public function testNoConnectionAndUnknownDriverFail(): void
     {
         self::assertSame(1, $this->migrate(null));

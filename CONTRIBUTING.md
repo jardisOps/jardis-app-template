@@ -58,10 +58,11 @@ runs `make phpcs`, `make phpstan` and `make phpunit`.
 
 ## The delivered state must run without configuration
 
-`make start` starts only `web` and `app`, the application runs on SQLite. That
-works because the kernel degrades every unconfigured adapter to `null` instead
-of failing. This property is why the template may be small -- it must not be
-given up for a mandatory service.
+`make start` starts `web`, `app`, PostgreSQL, Mailpit and the event worker;
+`/health` answers 200 before any table exists, and the worker waits without a
+restart (`make worker-check`). No service is mandatory: with empty `COMPOSE_PROFILES`
+the application runs on SQLite, because the kernel degrades every unconfigured
+adapter to `null` instead of failing. This property must not be given up.
 
 ## Working method
 

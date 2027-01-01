@@ -7,7 +7,8 @@
 # Docker Hub login only runs when the DOCKER_PAT secret exists, so a freshly
 # derived project passes CI before configuring any secret. The smoke job is
 # template-specific: it guards the core promise that the delivery state runs
-# without configuration (`make start` on SQLite, /health answers 200).
+# without configuration (`make start` with PostgreSQL, Mailpit and the event
+# worker, /health answers 200).
 name: CI Pipeline
 
 on:
@@ -167,11 +168,24 @@ jobs:
       - name: Check that make gave .env a key
         run: grep -qE '^AUTH_TOKEN_KEY=.{44}$' .env
 
+      - name: Start the delivery stack
+        run: make start
+
+      - name: Probe /health (before any table exists)
+        run: |
+          PORT=$(grep -E '^HTTP_PORT=' .env.example | cut -d= -f2)
+          curl -fsS --retry 3 --retry-delay 2 --retry-all-errors "http://localhost:${PORT}/health"
+
+      - name: The event worker waits (before any table exists)
+        run: |
+          # A derived project may have switched the worker off.
+          if docker compose config --services | grep -qx worker; then make worker-check; fi
+
       - name: db-migrate smoke
         run: |
-          # SQLite default. A project fixed to other databases has no SQLite migrations.
+          # On the PostgreSQL of the delivery stack. A project fixed to other databases has no postgres migrations.
           make help | grep -q '^ *db-migrate '
-          if [ ! -d .jardis/.migrations ] || [ -d .jardis/.migrations/sqlite ]; then
+          if [ ! -d .jardis/.migrations ] || [ -d .jardis/.migrations/postgres ]; then
             make db-migrate
             make db-migrate
           fi
@@ -179,10 +193,9 @@ jobs:
 
       - name: db-import smoke
         run: |
-          # Without the stack: SQLite default, one-off phpcli containers.
           make help | grep -q '^ *db-import '
-          # Without SCHEMA: the same as db-migrate. A project fixed to other databases has no SQLite migrations.
-          if [ ! -d .jardis/.migrations ] || [ -d .jardis/.migrations/sqlite ]; then
+          # Without SCHEMA: the same as db-migrate. A project fixed to other databases has no postgres migrations.
+          if [ ! -d .jardis/.migrations ] || [ -d .jardis/.migrations/postgres ]; then
             make db-import
             make db-import
           fi
@@ -194,22 +207,14 @@ jobs:
 
       - name: db-reset smoke
         run: |
-          # SQLite default, idempotent; content checks live in tests/Unit/App/Console/DbResetTest.php.
+          # Idempotent; content checks live in tests/Unit/App/Console/DbResetTest.php.
           make help | grep -q '^ *db-reset '
-          if [ ! -d .jardis/.migrations ] || [ -d .jardis/.migrations/sqlite ]; then
+          if [ ! -d .jardis/.migrations ] || [ -d .jardis/.migrations/postgres ]; then
             make db-import SCHEMA=support/tests/db-import-smoke.sql
             make db-reset
             make db-reset
           fi
           if make console ARGS="db:reset x"; then echo "must fail"; exit 1; fi
-
-      - name: Start the delivery stack
-        run: make start
-
-      - name: Probe /health
-        run: |
-          PORT=$(grep -E '^HTTP_PORT=' .env.example | cut -d= -f2)
-          curl -fsS --retry 3 --retry-delay 2 --retry-all-errors "http://localhost:${PORT}/health"
 
       - name: Show container state on failure
         if: failure()
