@@ -1181,16 +1181,16 @@
         },
         {
             "name": "jardissupport/migration",
-            "version": "v0.1.0",
+            "version": "v0.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jardisSupport/migration.git",
-                "reference": "ab49cb1c807c62f9c86a9ea5aa8d890721f3f318"
+                "reference": "9e528b1ab08433a59114d860dcea1f7abf5b2573"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisSupport/migration/zipball/ab49cb1c807c62f9c86a9ea5aa8d890721f3f318",
-                "reference": "ab49cb1c807c62f9c86a9ea5aa8d890721f3f318",
+                "url": "https://api.github.com/repos/jardisSupport/migration/zipball/9e528b1ab08433a59114d860dcea1f7abf5b2573",
+                "reference": "9e528b1ab08433a59114d860dcea1f7abf5b2573",
                 "shasum": ""
             },
             "require": {
@@ -1232,9 +1232,9 @@
                 "docs": "https://docs.jardis.io/en/support/migration",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisSupport/migration/issues",
-                "source": "https://github.com/jardisSupport/migration/tree/v0.1.0"
+                "source": "https://github.com/jardisSupport/migration/tree/v0.1.1"
             },
-            "time": "2026-12-31T11:17:57+00:00"
+            "time": "2027-01-01T21:42:43+00:00"
         },
         {
             "name": "jardissupport/repository",
