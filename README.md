@@ -423,6 +423,11 @@ the index of a newer `acl` by itself (the package SQL only creates what is
 missing); how to replace the old index is described under "The Table" in the
 README of `jardissupport/acl`.
 
+`jardissupport/audit` (the audit log that a Builder-generated aggregate with the
+audit switch writes and reads; table `audit_entries`, created by `make db-migrate`
+from the package SQL) is preinstalled the same way. Without an audited aggregate
+the table stays empty.
+
 `jardisadapter/messaging` (the queue behind `messaging()`, and the loop of the
 event worker) and `jardisadapter/cache` (the layers behind `cache()`) are
 preinstalled too. The other `jardisadapter/*` packages (`eventdispatcher`,
