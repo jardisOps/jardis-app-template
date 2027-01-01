@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * `db:import` without argument against the INSTALLED `vendor/` of this template (SQLite, temp project root):
- * what the lock delivers as package SQL — the access table of `jardissupport/acl` and the token table of
+ * what the lock delivers as package SQL — the tables of `jardissupport/acl`, `jardissupport/audit` and
  * `jardissupport/auth` — is created by the generic rule, with no list of packages in this template.
  */
 final class DbImportInstalledPackagesTest extends TestCase
@@ -33,7 +33,7 @@ final class DbImportInstalledPackagesTest extends TestCase
         rmdir($this->root);
     }
 
-    public function testImportReportsAclAndAuthPackageSqlAndCreatesTheirTables(): void
+    public function testImportReportsAclAuditAndAuthPackageSqlAndCreatesTheirTables(): void
     {
         $out = fopen('php://memory', 'w+');
         $err = fopen('php://memory', 'w+');
@@ -48,12 +48,14 @@ final class DbImportInstalledPackagesTest extends TestCase
         $progress = (string) stream_get_contents($out);
         self::assertSame(0, $exit, (string) stream_get_contents($err));
         self::assertStringContainsString('vendor/jardissupport/acl/resources/sql/sqlite.sql: applied.', $progress);
+        self::assertStringContainsString('vendor/jardissupport/audit/resources/sql/sqlite.sql: applied.', $progress);
         self::assertStringContainsString('vendor/jardissupport/auth/resources/sql/sqlite.sql: applied.', $progress);
 
         $statement = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name");
         self::assertNotFalse($statement);
         $tables = $statement->fetchAll(PDO::FETCH_COLUMN);
         self::assertContains('acl_entries', $tables);
+        self::assertContains('audit_entries', $tables);
         self::assertContains('auth_tokens', $tables);
         self::assertContains('auth_attempts', $tables);
 
