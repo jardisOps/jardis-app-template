@@ -58,8 +58,9 @@ runs `make phpcs`, `make phpstan` and `make phpunit`.
 
 ## The delivered state must run without configuration
 
-`make start` starts `web`, `app`, PostgreSQL and Mailpit; `/health` answers 200
-before any table exists. No service is mandatory: with empty `COMPOSE_PROFILES`
+`make start` starts `web`, `app`, PostgreSQL, Mailpit and the event worker;
+`/health` answers 200 before any table exists, and the worker waits without a
+restart (`make worker-check`). No service is mandatory: with empty `COMPOSE_PROFILES`
 the application runs on SQLite, because the kernel degrades every unconfigured
 adapter to `null` instead of failing. This property must not be given up.
 

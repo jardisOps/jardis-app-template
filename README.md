@@ -21,7 +21,7 @@ republish — real projects pin the immutable `:8.3-<date>` twin in `.env`.
 
 ```sh
 make install     # composer install in the phpcli container
-make start       # web, app, PostgreSQL, Mailpit — http://localhost:8080
+make start       # web, app, PostgreSQL, Mailpit, event worker — http://localhost:8080
 make db-migrate  # creates the tables; needs the running stack
 make console ARGS=kernel   # which services the kernel resolved
 make stop
@@ -41,10 +41,11 @@ The kernel's DotEnv would load such a file on top of `.env`, `make` and
 rejects it.
 In PHPStorm, point the run configuration's EnvFile at `<root>/.env`.
 
-The delivered state runs without configuration on two containers beside web and
+The delivered state runs without configuration on three containers beside web and
 app: PostgreSQL, which also carries the queue and the cache (no Redis, no
-RabbitMQ), and Mailpit, which catches every mail (UI on `MAILPIT_UI_PORT`,
-http://localhost:8025).
+RabbitMQ), Mailpit, which catches every mail (UI on `MAILPIT_UI_PORT`,
+http://localhost:8025), and the event worker, which waits until the domain has
+an event and the tables exist (see "Event worker").
 
 Booting is lazy (kernel 2.7, dbconnection 1.4): the kernel opens no connection
 while it is built, so the app starts before the tables exist. Until
@@ -75,13 +76,12 @@ COMPOSE_PROFILES=db-mariadb,cache,mail
 | `rabbitmq` | RabbitMQ + management UI | `rabbitmq:5672`, UI on `:15672` |
 | `kafka` | Kafka (single-node KRaft) | `kafka:9092` |
 | `mail` | Mailpit (SMTP catcher) | `mail:1025`, UI on `:8025` |
-| `worker` | supervised `bin/console` | set `WORKER_COMMAND` first (`events:consume`: see "Event worker") |
+| `worker` | supervised `bin/console` | no port; runs `WORKER_COMMAND` (`events:consume`: see "Event worker") |
 
 `make start` picks the profiles up automatically. After taking a profile out,
 use `make restart`: `make start` leaves the container of that profile running.
-Set `WORKER_COMMAND` before you switch the `worker` profile on: the delivered
-`list` ends at once and the container restarts forever. A running worker keeps
-the code and the `.env` it started with, so restart it after a change.
+A `WORKER_COMMAND` of your own has to keep running: one that ends is started
+again and again, and `make start` may report the worker as unhealthy.
 
 The application side is
 switched on separately, in the same `.env` — one block per kernel adapter
@@ -104,8 +104,8 @@ make start-full  # db (PostgreSQL), cache (Redis) and mail (Mailpit)
 Before a release of the template itself, `make profiles-check` probes every
 opt-in profile once — start, wait until healthy, remove — sequentially,
 because the two db profiles share the network alias `db`. The worker probe
-runs the real `WORKER_COMMAND` once and therefore needs a prior
-`make install`.
+starts the real `WORKER_COMMAND` and therefore needs a prior `make install`;
+`make worker-check` fails when the worker does not run or was restarted.
 
 ### Schema einspielen
 
@@ -596,10 +596,21 @@ worker is the other half: it picks them up and gives each one to the generated
 event router of the domain, which runs the handler of the event name.
 
 ```bash
-# .env: WORKER_COMMAND=events:consume and the profile worker in COMPOSE_PROFILES
+# delivered in .env: WORKER_COMMAND=events:consume and the profile worker in COMPOSE_PROFILES
 make start                           # the supervised `worker` service runs it
-make console ARGS='events:consume'   # or once in the foreground
+make console ARGS='events:consume'   # or in the foreground
 ```
+
+- **A project that is not ready.** Without a domain event, or while the event table
+  is missing, the worker says so once in its log and waits. It goes on by itself
+  after the build that brings the first domain event and after `make db-migrate`.
+- **New code.** The worker checks once per second whether a file it has loaded, the
+  `.env` or `src/App/bootstrap.php` changed. If so it finishes the current message,
+  ends with exit `0`, and the container starts it again with the new code: no
+  `make restart` after a build, a code change or `make update`. An event that
+  arrives within that second still meets the old code. With `APP_ENV=prod` it does
+  not check; restart it after a deployment. A changed value of the `stack` block
+  needs `make restart` as before.
 
 - **Topic.** There is nothing to configure: the topic is the constant `TOPIC` of
   the router that `{Domain}::events()` returns (`App\FindEventRouter`, the one place
@@ -635,16 +646,18 @@ make console ARGS='events:consume'   # or once in the foreground
   A record the handler creates at a protected root gets no access entry as long as the
   handler body passes none (`accessEntries: []`): only roles with full view see it (an owner
   does, a member without full view gets 404, even if that member's request started the chain).
-- **Stop.** SIGTERM and SIGINT end the loop after the current message; the command
+- **Stop.** SIGTERM and SIGINT end the wait at once and the loop after the current message; the command
   prints `events: stopped` and exits `0` (so `docker compose stop worker` returns
   without a kill).
-- **Exit codes.** `0` after a stop signal (with `rabbitmq` and `redis` also when
+- **Exit codes.** `0` after a stop signal or changed code (with `rabbitmq` and `redis` also when
   an event answer is not a success, see "A failed attempt"); `1` when the loop
   itself fails (e.g. database down, or with `rabbitmq`/`redis` an exception of the
-  handler); `2` for a setup error written to STDERR — no domain event,
+  handler); `2` for a setup error written to STDERR —
   no `messaging()` (transport not set) or more than one event router. The `worker`
   service has `restart: unless-stopped`, so with exit `1` or `2` it restarts and
-  fails again until the setup is fixed (`make logs`).
+  fails again until the setup is fixed (`make logs`). `make start` then reports the
+  worker as unhealthy and fails; the other containers run. The same happens when
+  `make install` has not run yet.
 
 ## Access backfill (records without an access entry)
 
