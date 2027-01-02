@@ -23,8 +23,9 @@ npx openapi-typescript src/Api/Ecommerce/openapi.yaml -o frontend/src/api/ecomme
 
 Target file: `frontend/src/api/{domain}.d.ts` — pure type declarations (`paths`,
 `components`, `operations`), no executable code. With multiple domains, one
-file per domain. The `frontend/` path here stands in for your frontend
-project — the template itself doesn't ship one.
+file per domain. `frontend/` in the project root is the place of the frontend:
+`make qa` and the CI look for it there (section 5). The template itself doesn't
+ship one.
 
 ## 2. Envelope fetch helper
 
@@ -168,6 +169,31 @@ Alternatively the web server serves the file statically (an nginx `location`
 for exactly the `openapi.yaml` files, never for all of `src/Api/`: the PHP
 files there would be readable) — for pure build-time use (section 1), no serving is
 needed at all.
+
+## 5. Checks — the script `check`
+
+`make qa` calls `make frontend-check`, and so does the CI. As soon as
+`frontend/package.json` exists, it runs `npm run check` in `frontend/`, after
+`npm ci` if `node_modules/` is missing (so commit `package-lock.json`). It needs
+Node on the machine; no container is involved. Without `npm` or without the
+script `check` it fails.
+
+`check` has to cover three things, each stopping the run when it fails: types,
+tests and the build. With TypeScript, Vitest and Vite for example:
+
+```json
+"scripts": {
+    "check": "tsc --noEmit && vitest run && vite build"
+}
+```
+
+- **A run without a single test must fail.** Vitest and Playwright do that by
+  themselves; do not set `passWithNoTests` / `--pass-with-no-tests`. Try another
+  test tool once without a test.
+- Some scaffolds bring a `check` that covers only the types (SvelteKit:
+  `svelte-check`). Extend it, otherwise `make qa` is green without a test.
+- The command has to end by itself: `vitest run`, not `vitest`, which keeps
+  watching in a terminal.
 
 ## Boundaries
 
