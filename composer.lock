@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2986e9a3d811dbadcc9459a08c21651f",
+    "content-hash": "432ee7447f842ad272b7c7e1500a1e47",
     "packages": [
         {
             "name": "jardisadapter/cache",
@@ -924,16 +924,16 @@
         },
         {
             "name": "jardissupport/data",
-            "version": "v1.7.2",
+            "version": "v1.7.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jardisSupport/data.git",
-                "reference": "678da6b286484b34d4274a60b92c2e958a6843dc"
+                "reference": "350abd3bb3196458b8207c4a54250bcbe9c3a4c8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jardisSupport/data/zipball/678da6b286484b34d4274a60b92c2e958a6843dc",
-                "reference": "678da6b286484b34d4274a60b92c2e958a6843dc",
+                "url": "https://api.github.com/repos/jardisSupport/data/zipball/350abd3bb3196458b8207c4a54250bcbe9c3a4c8",
+                "reference": "350abd3bb3196458b8207c4a54250bcbe9c3a4c8",
                 "shasum": ""
             },
             "require": {
@@ -985,9 +985,9 @@
                 "docs": "https://docs.jardis.io/en/support/data",
                 "email": "jardisDev@headgent.com",
                 "issues": "https://github.com/jardisSupport/data/issues",
-                "source": "https://github.com/jardisSupport/data/tree/v1.7.2"
+                "source": "https://github.com/jardisSupport/data/tree/v1.7.3"
             },
-            "time": "2027-01-01T10:57:14+00:00"
+            "time": "2027-01-02T10:35:35+00:00"
         },
         {
             "name": "jardissupport/dbquery",

@@ -16,6 +16,7 @@ Docker with compose. The PHP runtimes are pulled from Docker Hub
 (`headgent/phpcli` / `headgent/phpfpm`, published since 2026-07-26); no local
 image build is needed. The floating `:8.3` tag moves with the monthly
 republish — real projects pin the immutable `:8.3-<date>` twin in `.env`.
+A project with a `frontend/` also needs Node on the machine, for `make qa`.
 
 ## Getting started
 
@@ -269,6 +270,7 @@ What to know when you run it:
 | `src/App/BuildHttpApp.php` | builds the application once (kernel, versions, middleware, route mount, session revocation) — shared by `public/index.php` and `bin/console system` |
 | `bin/console` | CLI entry point for workers, cron, one-off commands; `system` runs one door call as the system user, `events:consume` is the event worker |
 | `src/` | the Builder's OutputDir. `src/App/bootstrap.php` and one folder per domain |
+| `frontend/` | the frontend, if the project has one — not shipped; its script `check` is part of `make qa`, see [`FRONTEND.md`](FRONTEND.md) |
 | `docs/knowledge/` | why something was decided in this project: `INDEX.md`, then one page per bounded context; every topic adds its decision and reason |
 | `support/` | build tooling: compose file, Makefile modules, nginx template |
 | `.env.example` | the delivered original — versioned, trivial defaults |
@@ -389,7 +391,7 @@ yours from the start:
 | Path | Owned by |
 |---|---|
 | `.env` | you, from the first `make` on; the Jardis tools write it too (services, settings, `AUTH_TOKEN_KEY`) |
-| `.env.example` | the template — the delivered original; setting up a project puts its `COMPOSE_PROJECT_NAME` in |
+| `.env.example` | here the template: the base that fits the PHP images. When Jardis sets up a project, it writes its own, with the project's `COMPOSE_PROJECT_NAME`; from then on it is yours. When Jardis starts, it adds keys missing in `.env` and leaves every existing line as it is |
 | `src/{Domain}/{BC}/Model/` | the Builder, hermetic — overwritten on every build |
 | `src/App/bootstrap.php` | the Builder writes it **once** (`ForceOverwrite:false`); yours from that point on |
 | `public/index.php`, `bin/console`, `src/App/BuildHttpApp.php` | you — never generated |
@@ -754,19 +756,25 @@ none of them until Jardis has been started in it once.
 ## Quality
 
 ```sh
-make qa          # all checks: phpcs, phpstan, phpunit, integration-test
+make qa          # all checks: phpcs, phpstan, phpunit, frontend-check, integration-test
 make phpunit     # unit tests
 make phpunit FILTER=DbResetTest   # only the matching tests
 make integration-test             # needs `make start`; takes FILTER= too
 make phpstan     # level 8
 make phpcs       # PSR-12 + strict types
 make phpcbf      # fix what phpcs can repair automatically
+make frontend-check               # npm run check in frontend/
 ```
 
 `make qa` stops at the first failure. It runs the integration tests only if
 `tests/Integration` contains a `*Test.php`, and then needs the running stack
 (`make start`). `make phpunit` and `make integration-test` fail when no test
 ran, also when `FILTER` matches nothing.
+
+`make frontend-check` runs the script `check` of `frontend/package.json` with
+the Node of your machine and installs `node_modules/` first if it is missing.
+Without `frontend/package.json` it says that it skips; without `npm` or the
+script it fails. What `check` has to cover: [`FRONTEND.md`](FRONTEND.md) section 5.
 
 `phpcs` and `phpstan` keep their results in `var/phpcs.cache` and `var/phpstan/`,
 so a repeated run checks only what changed. Both are not in Git and can be
@@ -782,10 +790,10 @@ the whole `phpstan.neon` scope; either failing blocks the commit. Run
 are summarised in `AGENTS.md`; `phpcs.xml` is authoritative. `ext-bcmath` is
 installed for code that calculates with decimal values.
 
-`phpcs`, `phpstan` and `phpunit` also run as GitHub Actions on every PR
+`phpcs`, `phpstan`, `phpunit` and `frontend-check` also run as GitHub Actions on every PR
 (`.github/workflows/ci.yml`, house-line copy of the package repos' CI).
 No secret is required: the Docker Hub login step only runs when a
-`DOCKER_PAT` secret is configured. A fourth, template-specific `smoke` job
+`DOCKER_PAT` secret is configured. A further, template-specific `smoke` job
 guards the delivery-state promise: `make start` with no configuration,
 then `/health` must answer 200.
 
