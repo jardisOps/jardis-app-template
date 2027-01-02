@@ -20,7 +20,7 @@
         "jardissupport/auth": "^2.1",
         "jardissupport/classversion": "^1.0.7",
         "jardissupport/contracts": "^2.23",
-        "jardissupport/data": "^1.7.2",
+        "jardissupport/data": "^1.7.3",
         "jardissupport/dbquery": "^1.4",
         "jardissupport/dotenv": "^1.0",
         "jardissupport/factory": "^1.1",
